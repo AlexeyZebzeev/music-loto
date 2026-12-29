@@ -7,7 +7,7 @@
 @media(max-width:620px){header{padding:22px 15px}header .art{width:23%;height:67%}header h1{max-width:70%}#people{grid-template-columns:1fr 1fr}.tabs button{font-size:11px;padding:4px}.panel{padding:14px}.row{grid-template-columns:1fr 65px auto}.row button{padding:6px}#preview{margin:0 -10px}}
 @page{size:A4 portrait;margin:10mm}
 @media print{*{print-color-adjust:exact;-webkit-print-color-adjust:exact}body{background:white}main{display:none}#paper{display:block}.ticket{width:189mm;max-width:none;height:273mm;padding:7mm;margin:0 auto;break-inside:avoid;break-after:page}.ticket:last-child{break-after:auto}.ticket .cell{height:33mm}.ticket .grid{margin:6mm 0}}
-#tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}#tools button{padding:9px 14px;min-height:38px}#tools span{flex:1;font-size:13px;min-width:120px}#wave{width:100%;height:130px;display:block;touch-action:none;cursor:crosshair;border-radius:12px;background:#103e36;margin:12px 0}.row{grid-template-columns:1fr 76px 76px auto}.row.active{background:#dcece0;outline:4px solid #dcece0;border-radius:8px}.row input{font-size:14px}#listen{font-weight:bold;overflow-wrap:anywhere}#trim{accent-color:#b83242;padding:0}#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:7px}#stats div{padding:10px;border-radius:12px;background:#e6f1e9;text-align:center;font-size:13px}#stats strong{display:block;font:26px Georgia}#audit{margin:12px 0 20px}#restoreProject{display:none}@media(max-width:550px){.row{grid-template-columns:1fr 53px 46px 34px}.row input{padding:5px 3px}}
+#tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}#tools button{padding:9px 14px;min-height:38px}#tools span{flex:1;font-size:13px;min-width:120px}#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:7px}#stats div{padding:10px;border-radius:12px;background:#e6f1e9;text-align:center;font-size:13px}#stats strong{display:block;font:26px Georgia}#audit{margin:12px 0 20px}#restoreProject{display:none}
 body.live header,body.live #receipt{display:none}body.live #receipt.notice{display:block;flex-basis:100%}
 body.live main{max-width:950px;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
 body.live #tools{margin:0;justify-content:end}
@@ -20,39 +20,35 @@ body.live #nav{margin:8px 0}
 .deckTop{font-weight:650;font-size:16px}.deckTop small{font-weight:500;color:#d4e5d7}
 #progress{appearance:none;display:block;margin:12px 0;height:5px;border:none;border-radius:20px;overflow:hidden;background:#ffffff25}
 #progress::-webkit-progress-bar{background:transparent}#progress::-webkit-progress-value{background:#ffcf80}#progress::-moz-progress-bar{background:#ffcf80}
-.console{display:grid;grid-template-columns:42% 1fr;align-items:center;gap:22px;padding-top:12px}
-.record{--part:100%;--tone:#ffd48d;width:min(100%,274px);aspect-ratio:1;border-radius:50%;background:conic-gradient(var(--tone) var(--part),#ffffff24 0);padding:6px;justify-self:center}
-.record>div{height:100%;background:repeating-radial-gradient(circle,#172e2d 0 2px,#23413d 3px 4px);border-radius:50%;display:grid;place-items:center}
-.face{background:#102e2a;width:76%;height:76%;border:1px solid #ffffff25;border-radius:50%;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:11px;letter-spacing:.13em;color:var(--tone)}
-#clock{font:500 clamp(38px,5vw,56px)/1.3 system-ui;font-variant-numeric:tabular-nums;letter-spacing:-.05em;color:white}
-#state{font:normal clamp(25px,3vw,34px)/1.12 Georgia;margin:5px 0 10px}
-#caption{font-size:14px;color:#c9e6d9;min-height:44px}
-.transport{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.transport button,#bingo{min-height:52px;font-size:16px}
-.transport button{background:#ffffff19;color:#fff;border:1px solid #ffffff26}
-.transport #pause{grid-column:span 2;background:#ffd48d;color:#193d35;font-size:18px}
-.switchbar{margin-top:16px;flex-wrap:wrap}
-.switchbar label{display:flex;align-items:center;gap:8px;margin:0;font-weight:500;cursor:pointer;min-height:44px}
-#auto{appearance:none;position:relative;padding:0;width:42px;height:24px;border:0;border-radius:24px;background:#738780}
-#auto:checked{background:#ffd48d}#auto:before{content:'';position:absolute;left:4px;top:4px;width:16px;height:16px;border-radius:50%;background:white}
-#auto:checked:before{transform:translateX(18px);background:#143932}
 #undo{background:transparent;color:#fce5b5;font-size:13px;padding:5px}
 .hostBar{padding:16px clamp(16px,4vw,36px) 20px}
 #bingo{width:100%;letter-spacing:.02em}
 #private{overflow-wrap:anywhere}#verify{margin:12px 0}
-#restore{color:var(--green);margin:8px 0}
 #play :disabled{opacity:.42}
 #play summary{padding:5px 0}
+
+#songs{min-height:230px}#order{overflow-wrap:anywhere;max-height:42vh;overflow:auto;padding-left:28px}
+#order li,#history li{padding:7px 3px;border-bottom:1px solid var(--line)}
+#current{font:normal clamp(27px,4vw,40px)/1.15 Georgia,serif;overflow-wrap:anywhere;margin:12px 0 24px}
+#last,#result,#history,#orderText{overflow-wrap:anywhere}
+#last{color:#d2ede0;font-size:15px;margin:12px 0 0}
+#mark,#bingo{width:100%;font-size:17px;min-height:54px}
+#mark{background:#ffda90;color:#133831}
+#undo{padding-left:0}#orderText{margin-top:8px;min-height:165px}
+#play details{margin:12px 0}#play summary{font-weight:600}
+#verify{width:100%}#who{font-size:16px}
+#cards .actions button,.hostBar button{white-space:normal}
 @media(max-width:680px){
 body.live main{padding:6px 9px 26px}body.live #tools:before{font-size:16px}body.live #tools button{font-size:11px;padding:4px}body.live #nav{margin:0}body.live #nav button{min-height:37px}
-#play{margin:4px 0}.deck{padding:16px}.console{grid-template-columns:1fr;gap:10px;padding-top:2px;text-align:center}.record{width:clamp(142px,25svh,204px);padding:4px}
-#caption{min-height:0;margin:6px auto 12px;font-size:13px}#state{font-size:24px;margin:3px 0}#clock{font-size:34px}.face{font-size:9px}.switchbar{margin-top:6px}.switchbar label{font-size:13px}#undo{font-size:12px}.transport button{padding:10px;font-size:15px;min-height:48px}.hostBar{padding:12px 16px}#private{margin-top:9px}.deckTop{font-size:14px}.deckTop small{font-size:12px}
+#play{margin:4px 0}.deck{padding:18px}.hostBar{padding:14px 18px}.deckTop{font-size:14px;flex-wrap:wrap}
+#cards .actions button{flex:1 1 130px}
 }
-@media(max-width:375px){body.live #tools:before{display:none}.switchbar{gap:0}#undo{font-size:11px}.switchbar label{font-size:12px}#nav button{padding:4px 1px}}
+@media(max-width:390px){body.live #tools:before{display:none}#nav button{padding:4px 1px}}
+
 </style></head>
 <body><main>
 <header><div class="kicker">31 декабря &nbsp; ✦ &nbsp; 2027</div><h1>Новогоднее музлото</h1><p>25 песен на карточке · Одна победная линия</p></header>
-<div id="tools"><button id="openProject" class="secondary">Открыть партию</button><input id="restoreProject" type="file" accept=".loto"><button id="export" disabled>Сохранить .loto</button><span id="receipt" role="status">Один файл для карточек, музыки и прогресса</span></div><nav class="tabs" id="nav"></nav>
+<div id="tools"><button id="openProject" class="secondary">Открыть партию</button><input id="restoreProject" type="file" accept=".loto"><button id="export" disabled>Сохранить .loto</button><span id="receipt" role="status">Один файл для карточек, порядка песен и прогресса</span></div><nav class="tabs" id="nav"></nav>
 <section id="setup">
 <div class="panel"><div class="card-head"><h2>Кто играет?</h2><span class="chip">Шаг 1 из 5</span></div>
 <label for="num">Количество игроков</label><select id="num" style="max-width:170px"></select>
@@ -67,26 +63,38 @@ body.live main{padding:6px 9px 26px}body.live #tools:before{font-size:16px}body.
 <p class="muted">Для 40 песен действует особый сценарий. При верных отметках один игрок соберёт линию ровно на 35-й песне. Любой допустимый порог до 35 включительно сохраняет этот финал.</p>
 <p class="muted">Изменения вступят в силу при создании нового расклада. Уже напечатанные карточки останутся прежними.</p>
 <button data-step="2">Добавить песни →</button></section>
-<section hidden id="music" class="panel"><h2>Плейлист</h2><p class="muted">Выберите от 25 до 300 аудиофайлов. После генерации сохраните партию в .loto, чтобы открыть её вместе с музыкой. Или вставьте названия и включайте музыку вручную. Для шести игроков рекомендуем 40 песен. Из них каждый получит свои 25. При списке из 25 песен изменится только расположение.</p>
-<input id="files" type="file" multiple accept="audio/*" aria-label="Аудиофайлы">
-<div id="manual"><label for="songs">Названия по одному на строку</label><textarea id="songs"></textarea><button class="secondary" id="sample">Заполнить примером</button></div>
-<div class="cols"><div><label for="duration">Фрагмент, сек.</label><input id="duration" type="number" min="1" max="600" value="15"></div><div><label for="gap">Пауза, сек.</label><input id="gap" type="number" min="0" max="60" value="10"></div></div>
-<div id="editor" hidden><p>Укажите начало припева в секундах или нажмите ▶, перемотайте запись и сохраните позицию.</p><div id="listen"></div><canvas id="wave" width="1400" height="240" aria-label="Звуковая дорожка"></canvas><input id="trim" aria-label="Начало отрывка" type="range" min="0" max="1" step="0.1"><div id="clipTime"></div><div class="actions"><button id="suggest" class="secondary">Найти повтор</button><button id="backSec" class="secondary">−1 с</button><button id="forwardSec" class="secondary">+1 с</button></div><p id="waveInfo" class="muted"></p><audio controls id="audition"></audio><button id="stamp" class="secondary">Начать отсюда</button> <button id="cut">Слушать фрагмент</button><p class="muted">Название · Старт (с) · Длина (с) · Выбор. Пустая длина берётся из общих настроек.</p><div id="rows"></div><button id="clearFiles" class="secondary">Убрать файлы</button></div>
-<p class="hint" id="count"></p><button class="secondary" id="updateAudio" hidden>Обновить отрывки без смены карточек</button> <button id="make" class="go">Создать новый расклад →</button></section>
+<section hidden id="music" class="panel">
+<h2>Список песен</h2>
+<p>Вставьте от 25 до 300 названий. Для шести игроков рекомендуем 40 песен. Сайт перемешает их и подготовит карточки.</p>
+<p class="muted">Музыку включайте в своём приложении. После генерации вы сможете скопировать порядок песен. Отключите перемешивание во внешнем плеере.</p>
+<label for="songs">Одна песня на строку · до 65 символов</label>
+<textarea id="songs" placeholder="Исполнитель — название песни"></textarea>
+<p class="hint" id="count"></p>
+<div class="actions"><button id="make" class="go">Создать расклад →</button><button class="secondary" id="sample">Заполнить примером</button></div></section>
 <section hidden id="cards"><div class="panel"><h2>Карточки готовы</h2><p id="info"></p><div class="actions"><button id="print">Печатать все · A4</button><button id="begin" class="go">Начать игру →</button><button class="secondary" id="again">Новый расклад</button></div>
+<details id="playlist"><summary>Порядок песен для плеера</summary>
+<p class="muted">Составьте плейлист в этом порядке. Нумерация нужна для сверки раундов.</p>
+<div class="actions"><button id="copyOrder">Скопировать список</button><button class="secondary" id="saveOrder">Скачать TXT</button></div>
+<p id="orderStatus" class="muted" role="status"></p><textarea id="orderText" readonly hidden aria-label="Список для копирования"></textarea>
+<ol id="order"></ol></details>
 <p class="muted">Печатайте в масштабе 100% без колонтитулов. После смены расклада карточки нужно распечатать заново.</p><div class="hint" id="spread"></div><details id="audit"><summary>Репетиция без имён победителей</summary><p class="muted">Сколько игроков соберут четыре из пяти хотя бы в одной линии, если узнают все песни</p><div id="stats"></div><p id="forecast"></p></details><div class="choices" id="choose"></div>
 <div id="preview"></div></div></section>
 <section hidden id="play" class="panel">
 <div class="deck">
-<div class="deckTop"><span>Раунд <span id="round"></span></span><small id="config"></small></div>
-<progress id="progress" aria-label="Прогресс партии"></progress>
-<div class="console"><div class="record" id="dial"><div><div class="face"><span id="phase">МУЗЛОТО</span><span id="clock">00:15</span><span>✦</span></div></div></div>
-<div><h2 id="state" role="status"></h2><p id="caption"></p>
-<div class="transport"><button id="pause">▶ Начать игру</button><button id="repeat">↺ Повтор</button><button id="next">Далее →</button></div>
-<div class="switchbar"><label><input type="checkbox" id="auto">Автопереход</label><button id="undo">Отменить раунд</button></div>
-</div></div></div>
+<div class="deckTop"><span id="round"></span><small id="config"></small></div>
+<progress id="progress" aria-label="Сыграно песен"></progress>
+<div class="kicker" id="prompt"></div><h2 id="current" aria-live="polite"></h2>
+<button id="mark">Сыграно ✓</button>
+<p id="last"></p><button id="undo">↶ Отменить последнюю отметку</button>
+</div>
 <div class="hostBar"><button id="bingo" class="go">Бинго! Проверить</button>
-<details id="private"><summary>Только для ведущего · названия и проверка</summary><p id="current"></p><label for="who">Кто объявил бинго?</label><select id="who"></select><button id="verify">Проверить линию</button><p id="result"></p><ol id="history" class="history"></ol></details></div></section>
+<details id="private"><summary>Проверка карточки</summary>
+<p class="muted">Учитываются только песни с отметкой «Сыграно». Сверьте линию с отметками на бумаге.</p>
+<label for="who">Кто объявил бинго?</label><select id="who"></select>
+<button id="verify">Проверить линию</button><p id="result" role="status"></p></details>
+<details><summary>Уже сыграны</summary><ol reversed id="history" class="history"></ol></details>
+<details><summary>Подсказка ведущему</summary><p>После каждого фрагмента нажимайте «Сыграно». При повторе не нажимайте ещё раз. Если игрок крикнул «Бинго!», сначала отметьте прозвучавшую песню, затем проверьте карточку.</p></details>
+</div></section>
 <p id="alert" role="alert"></p></main><div class="printcards" id="paper"></div><script>
 const $=id=>document.getElementById(id);
 const read=(k)=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
@@ -235,14 +243,18 @@ function finale(g){
 const art='<svg class="art" viewBox="0 0 210 150" aria-hidden="true"><g fill="#fff2cb"><path d="M37 33l4 14 12 4-12 4-4 14-4-14-12-4 12-4zM173 82l3 11 11 3-11 3-3 11-3-11-11-3 11-3z"/><circle cx="22" cy="106" r="3"/><circle cx="141" cy="53" r="3"/><circle cx="64" cy="85" r="2"/></g><path stroke="#f3cf86" stroke-width="2" d="M94 0v58M171 0v25"/><circle cx="171" cy="42" r="22" fill="#f3c477"/><path d="M151 36l10 10 10-10 10 10 10-10" fill="none" stroke="#fff1d2" stroke-width="4"/><rect x="85" y="46" width="18" height="13" rx="3" fill="#ebbb65"/><circle cx="94" cy="96" r="42" fill="#d94748"/><path d="M76 104V80l33-7v25M76 88l33-7" fill="none" stroke="#fff4dd" stroke-width="5"/><g fill="#fff4dd"><ellipse cx="69" cy="107" rx="10" ry="8"/><ellipse cx="102" cy="101" rx="10" ry="8"/></g></svg>';
 document.querySelector('header').insertAdjacentHTML('beforeend',art);
 const steps=['setup','rules','music','cards','play'],titles=['Гости','Правила','Песни','Печать','Игра'],el=(tag,s)=>{let o=document.createElement(tag);o.textContent=s;return o};
-let page=0,tracks=[],selected=0,game=read('snow5-v3'),timer,timeout,previewTimer,paused=false,waiting=false;
-const player=new Audio(),aud=$('audition'),val=id=>Number($(id).value);
+const val=id=>Number($(id).value);
+let game=read('snow5-v3');
+if(game)game.audio=[];
 function error(msg){$('alert').textContent=msg}
 function go(i){$('receipt').classList.remove('notice');
  if(i===1&&!names())return;
- stop();aud.pause();clearInterval(previewTimer);error('');page=i;document.body.classList.toggle('live',i===4);$('export').disabled=!game;
+ error('');page=i;document.body.classList.toggle('live',i===4);$('export').disabled=!game;
  steps.forEach((s,j)=>{$(s).hidden=i!==j;let b=$('nav').children[j];b.className=i===j?'active':'';b.disabled=j>2&&!game});
- if(i===1)recount();if(i===2){$('receipt').textContent='Сохранение .loto относится к готовой партии. Сначала примените изменения внизу страницы.';recount();if(tracks.length)select(selected,false)}if(i===3)showCards();if(i===4){$('private').open=false;$('auto').checked=game.pos<firstRound(game)&&!!game.audio.length;showGame()}
+ if(i===1||i===2)recount();
+ $('receipt').textContent=game?'Сохранение относится к уже созданной партии.':'Карточки, порядок песен и прогресс в одном файле';
+ if(i===3)showCards();
+ if(i===4){$('private').open=false;showGame()}
  window.scrollTo(0,0)
 }
 titles.forEach((s,i)=>{let b=el('button',(i+1)+' · '+s);b.onclick=()=>go(i);$('nav').append(b)});
@@ -252,7 +264,7 @@ $('num').value=game?.names.length||6;
 function people(arr){let old=arr||Array.from($('people').querySelectorAll('input'),o=>o.value);$('people').replaceChildren();range(val('num')).forEach(i=>{let l=el('label','Игрок '+(i+1)),o=el('input');o.maxLength=28;o.value=old[i]??('Гость '+(i+1));l.append(o);$('people').append(l)})}
 people(game?.names);$('num').onchange=()=>people();
 function names(){const a=Array.from($('people').querySelectorAll('input'),o=>norm(o.value));if(list(a.join('\n')).length!==a.length){error('У каждого игрока должно быть своё непустое имя.');return null}return a}
-function songs(){return tracks.length?tracks.map(x=>norm(x.title.value)):list($('songs').value)}
+function songs(){return list($('songs').value)}
 function impact(N){
  const p=val('pct'),f=val('floorRound');
  if(!Number.isInteger(p)||p<1||p>99||!Number.isInteger(f)||f<7)return 'Введите целый процент от 1 до 99 и номер раунда от 7.';
@@ -263,7 +275,6 @@ function impact(N){
  return text+'До раунда '+min+' бинго невозможно. При верных отметках первая победа '+(min===top?'в раунде '+min:'в одном из раундов '+min+'–'+top)+'.'
 }
 function recount(){
- $('updateAudio').hidden=!game||!tracks.length;
  const n=songs().length,example=n<25||n>300;
  $('impact').textContent=(example?'Пример для 50 песен. ':'Ваш плейлист. ')+impact(example?50:n);
  $('count').textContent=n+' песен · '+(example?'Нужно от 25 до 300 разных песен.':impact(n))
@@ -272,34 +283,37 @@ $('pct').oninput=$('floorRound').oninput=recount;
 $('songs').oninput=recount;
 function sample(){$('songs').value='В лесу родилась ёлочка|Три белых коня|Пять минут|Снег идёт|Кабы не было зимы|Новогодняя|Зима|Расскажи, Снегурочка|Снежинка|Потолок ледяной|Маленькой ёлочке|Звенит январская вьюга|Белая ночь|Миллион алых роз|Батарейка|Районы-кварталы|Владивосток 2000|Позови меня с собой|На заре|Музыка нас связала|Медведица|Знаешь ли ты|Прованс|18 мне уже|Всё идёт по плану|Луч солнца золотого|Танцы|Крошка моя|Тополиный пух|Хлопья летят наверх|Группа крови|Звезда по имени Солнце|Чёрный кот|Улыбайся|Часики|Будильник|Нас не догонят|Люби меня, люби|Белые розы|Праздник к нам приходит'.split('|').join('\n');recount()}
 $('sample').onclick=sample;
-function loadFiles(files){reading++;
- aud.pause();clearInterval(previewTimer);aud.removeAttribute('src');$('listen').textContent='';selected=0;
- tracks.forEach(t=>{if(!game?.audio.some(a=>a.url===t.url))URL.revokeObjectURL(t.url)});$('rows').replaceChildren();
- tracks=files.map((file,i)=>{let row=el('div',''),title=el('input',''),start=el('input',''),len=el('input',''),b=el('button','▶');row.className='row';title.value=file.name.replace(/\.[^.]+$/,'');title.ariaLabel='Песня '+(i+1);start.type='number';start.min=0;start.step=.1;start.value=0;start.ariaLabel='Начало в секундах';b.onclick=()=>select(i,true);len.type='number';len.min=1;len.max=600;len.step='0.1';len.ariaLabel='Длина фрагмента';len.placeholder='общ.';start.oninput=len.oninput=()=>{if(selected!==i)select(i,false);else draw()};row.append(title,start,len,b);$('rows').append(row);return {title,start,len,row,blob:file,file:file.name,size:file.size,url:URL.createObjectURL(file)}});
- $('manual').hidden=!!tracks.length;$('editor').hidden=!tracks.length;if(tracks.length)select(0,false);recount()
-}
-$('files').onchange=e=>loadFiles([...e.target.files]);$('clearFiles').onclick=()=>{$('files').value='';loadFiles([])};
-$('updateAudio').onclick=()=>{
- if(!game||JSON.stringify(game.songs)!==JSON.stringify(songs()))return error('Для сохранения расклада названия и порядок песен должны совпадать с партией.');
- if(!['duration','gap'].every(id=>$(id).value&&$(id).checkValidity())||tracks.some(t=>!t.start.value||+t.start.value<0||!t.len.checkValidity()||+t.start.value>=t.seconds))return error('Проверьте начало и длительность фрагментов.');
- game.dur=val('duration');game.gap=val('gap');game.audio=tracks.map(t=>({url:t.url,blob:t.blob,len:+t.len.value||game.dur,file:t.file,size:t.size,start:+t.start.value}));
- persist();go(3);$('receipt').textContent='Отрывки обновлены. Сохраните свежую копию .loto.'
-};
 function make(demo=false){
  let a=names();if(!a)return;
- const p=val('pct'),f=val('floorRound'),d=val('diag'),dur=val('duration'),gap=val('gap');
- if(!['pct','floorRound','duration','gap'].every(id=>$(id).value&&$(id).checkValidity()))return error('Проверьте порог (1–99%), раунд (от 7), длительность и паузу.');
+ const p=val('pct'),f=val('floorRound'),d=val('diag');
+ if(!['pct','floorRound'].every(id=>$(id).value&&$(id).checkValidity()))return error('Проверьте порог (1–99%), раунд (от 7).');
  if(game&&!confirm('Заменить текущую партию? Старые распечатки больше не подойдут.'))return;
- if(demo){$('files').value='';loadFiles([]);sample()}
+ if(demo){sample()}
  const s=songs();if(s.length<25||s.length>300||list(s.join('\n')).length!==s.length||s.some(v=>!v||v.length>65))return error('Нужно 25–300 разных названий длиной до 65 символов. Проверьте повторы и пустые строки.');
- if(tracks.some(t=>!t.start.value||+t.start.value<0||!t.len.checkValidity()||+t.start.value>=t.seconds))return error('Укажите начало каждого фрагмента.');
- try{game=deal({names:a,id:crypto.getRandomValues(new Uint32Array(2)).join('-'),songs:s,p,f,d,dur,gap,n:5,rule:'line',audio:tracks.map(t=>({url:t.url,blob:t.blob,len:+t.len.value||dur,file:t.file,size:t.size,start:+t.start.value}))});persist();go(3)}catch(e){error(e.message)}
+ // Preserve the v3 file header with empty audio for older readers.
+ try{
+  game=deal({names:a,id:crypto.getRandomValues(new Uint32Array(2)).join('-'),songs:s,p,f,d,dur:15,gap:0,n:5,rule:'line',audio:[]});
+  persist();go(3);
+ }catch(e){error(e.message)}
 }
-function persist(){save('snow5-v3',{...game,audio:game.audio.map(t=>({start:t.start,file:t.file,size:t.size,len:t.len}))})}
+function persist(){save('snow5-v3',game)}
+function orderText(){return game.order.map((s,i)=>(i+1)+'. '+s).join('\n')}
+function download(blob,name){
+ const link=el('a','');link.href=URL.createObjectURL(blob);link.download=name;
+ document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),120000)
+}
+$('copyOrder').onclick=async()=>{
+ const field=$('orderText');field.value=orderText();
+ try{await navigator.clipboard.writeText(field.value);field.hidden=true;$('orderStatus').textContent='Порядок песен скопирован.'}
+ catch{field.hidden=false;field.focus();field.select();$('orderStatus').textContent='Скопируйте выделенный список вручную.'}
+};
+$('saveOrder').onclick=()=>download(new Blob([orderText()],{type:'text/plain;charset=utf-8'}),'Порядок-'+game.id.slice(-5)+'.txt');
 $('make').onclick=()=>make();$('demo').onclick=()=>make(true);$('again').onclick=()=>make();$('print').onclick=()=>window.print();$('begin').onclick=()=>go(4);
 function showCards(){
  const g=game;forecast(g);$('paper').replaceChildren();$('choose').replaceChildren();
- $('info').textContent=g.names.length+' листов A4 · '+g.songs.length+' песен · '+g.p+'% · Партия '+g.id.slice(-5)+(g.audio.length?'':' · Без аудио');
+ $('order').replaceChildren(...g.order.map(s=>el('li',s)));
+ $('orderStatus').textContent='';$('orderText').hidden=true;$('playlist').open=false;
+ $('info').textContent=g.names.length+' листов A4 · '+g.songs.length+' песен · '+g.p+'% · Партия '+g.id.slice(-5);
  g.names.forEach((name,i)=>{
  let box=el('article','');box.className='ticket';box.style.setProperty('--accent',['#a42939','#105848','#30487a','#822f59','#116272','#8d4526'][i%6]);
  box.innerHTML='<div class="banner"><div class="kicker">Музлото ✦ 2027 · № '+(i+1)+'</div><h2></h2>'+art+'</div><p>Зачеркни 5 песен в ряд, по вертикали '+(g.d===12?'или по диагонали ':'')+'и крикни «Бинго!»</p><div class="grid"></div><footer></footer><p>✦ &nbsp; 31 декабря &nbsp; · &nbsp; Партия '+g.id.slice(-5)+' &nbsp; ✦</p>';
@@ -309,199 +323,31 @@ function showCards(){
  $('paper').append(box);let b=el('button',name);b.onclick=()=>{$('preview').replaceChildren(box.cloneNode(true));[...$('choose').children].forEach(c=>c.className=c===b?'':'secondary')};$('choose').append(b)
  });$('choose').firstChild.click()
 }
-let epoch=0,mode='idle',held='',remaining=0,span=0,deadline=0,lock=null,acquiring=false;
-let mix,gain,source;
-const clockText=s=>[Math.floor(Math.ceil(s)/60),Math.ceil(s)%60].map(n=>String(n).padStart(2,'0')).join(':');
-function dial(left,total,phase){
- $('phase').textContent=phase;$('clock').textContent=clockText(Math.max(0,left));
- $('dial').style.setProperty('--part',Math.max(0,Math.min(1,left/(total||1)))*100+'%');
- $('dial').style.setProperty('--tone',phase==='ПЕРЕРЫВ'?'#9aeac4':'#ffd48d')
-}
-async function awake(){
- if(acquiring||lock||!navigator.wakeLock||document.hidden)return;
- acquiring=true;
- try{const item=await navigator.wakeLock.request('screen');
- if(page!==4||!['loading','song','gap'].includes(mode)){item.release();return}
- lock=item;item.addEventListener('release',()=>{if(lock===item)lock=null})
- }catch{}finally{acquiring=false}
-}
-function sleepOK(){if(lock){lock.release().catch(()=>{});lock=null}}
-function stop(){
- epoch++;clearInterval(timer);clearTimeout(timeout);
- player.onpause=player.onended=player.onerror=player.onloadedmetadata=null;player.pause();
- mode='idle';held='';sleepOK()
-}
-function sound(){
- try{
- if(!mix&&window.AudioContext){mix=new AudioContext();source=mix.createMediaElementSource(player);gain=mix.createGain();source.connect(gain);gain.connect(mix.destination)}
- if(mix?.state==='suspended')mix.resume().catch(()=>{})
- }catch{}
-}
-function volume(v){if(gain)gain.gain.value=v;else try{player.volume=v}catch{}}
-function hasAudio(){return !!game.audio[0]?.url}
-function trackAt(n){return game.audio[game.songs.indexOf(game.order[n-1])]}
-function label(title,hint){$('state').textContent=title;$('caption').textContent=hint}
-function controls(){
- const k=game.pos,end=k===game.order.length,missing=game.audio.length&&!hasAudio(),busy=['song','gap'].includes(mode);
- $('pause').disabled=!!missing||mode==='loading'||(end&&mode==='idle');
- $('pause').textContent=busy?'Ⅱ  Пауза':mode==='held'?'▶  Продолжить':mode==='error'?'▶  Повторить запуск':mode==='loading'?'Загрузка…':end?'Партия завершена':!k?'▶  Начать игру':'▶  Следующая песня';
- $('repeat').disabled=!k||!!missing;$('next').disabled=end||!!missing||mode==='loading'||mode==='error';
- $('undo').disabled=!k;$('bingo').disabled=!k||mode==='loading';$('auto').disabled=!!missing;
-}
 function showGame(){
- const g=game,k=g.pos,n=g.order.length,missing=g.audio.length&&!hasAudio();
- $('round').textContent=k+' / '+n;$('progress').max=n;$('progress').value=k;
- const dur=trackAt(k||1)?.len||g.dur;
- $('config').textContent=(g.audio.length?'':'Без звука · ')+dur+' с · Пауза '+g.gap+' с';
- dial(k?0:dur,dur,k?'МУЗЛОТО':'ФРАГМЕНТ');
- if(missing)label('Верните музыку','Выберите исходные файлы или откройте сохранённую партию .loto.');
- else if(k===n)label('Все песни сыграны','Проверьте карточку или повторите последнюю песню.');
- else if(!hasAudio())label('Таймер без музыки','Включайте песни вручную или добавьте аудиофайлы на шаге «Песни».');
- else label(k?'Игра остановлена':'Музыка готова',k?'Можно повторить этот раунд или перейти к следующему.':'Оставьте страницу открытой и проверьте громкость.');
- $('current').textContent=k?'Песня раунда — '+g.order[k-1]:'Пока ничего не сыграно';
- $('history').replaceChildren(...g.order.slice(0,k).map(s=>el('li',s)));$('who').replaceChildren(...g.names.map((n,i)=>new Option(n,i)));$('result').textContent='';
- $('restore').hidden=!missing;controls();persist()
+ const {pos,order,names,id}=game,finished=pos===order.length;
+ $('round').textContent='Сыграно '+pos+' из '+order.length;
+ $('config').textContent='Партия № '+id.slice(-5);
+ $('progress').max=order.length;$('progress').value=pos;
+ $('prompt').textContent=finished?'Конец плейлиста':'Включите в плеере · Раунд '+(pos+1);
+ $('current').textContent=finished?'Все песни сыграны':order[pos];
+ $('last').textContent=pos?'Последняя отметка · '+pos+'. '+order[pos-1]:'Нажмите «Сыграно» после того, как гости услышат песню.';
+ $('mark').hidden=finished;$('undo').hidden=!pos;
+ $('history').replaceChildren(...order.slice(0,pos).reverse().map(s=>el('li',s)));
+ $('who').replaceChildren(...names.map((n,i)=>new Option(n,i)));
+ $('result').textContent='';$('private').open=false;
 }
-const restore=el('input','');restore.type='file';restore.multiple=true;restore.accept='audio/*';restore.id='restore';$('caption').after(restore);
-restore.onchange=()=>{
- const files=[...restore.files],matches=game.audio.map(t=>files.find(f=>f.name===t.file&&f.size===t.size));
- if(matches.some(f=>!f))return error('Нужны те же файлы, что при создании партии.');
- game.audio.forEach((t,i)=>{t.blob=matches[i];t.url=URL.createObjectURL(matches[i])});error('');showGame()
-};
-function finish(){
- if(mode!=='song')return;
- stop();dial(0,1,'КОНЕЦ');
- if(game.pos>=firstRound(game)){
- $('auto').checked=false;label(game.pos===game.order.length?'Все песни сыграны':'Время для проверки','Если прозвучало «Бинго!», проверьте карточку. Дальше — вручную.');
- }else if($('auto').checked){
- if(!game.gap)return playRound(1);
- mode='gap';span=remaining=game.gap;deadline=performance.now()+span*1000;
- label('Отмечайте песню','Следующий раунд начнётся автоматически.');awake();runTimer()
- }else label('Фрагмент завершён','Когда все будут готовы, включите следующую песню.');
- controls()
+function advance(delta){
+ if(game.pos+delta<0||game.pos+delta>game.order.length)return;
+ game.pos+=delta;persist();showGame()
 }
-function tick(){
- if(mode!=='gap'&&mode!=='song')return;
- let gap=mode==='gap',t=gap?null:trackAt(game.pos);
- remaining=t?span-Math.max(0,player.currentTime-t.start):(deadline-performance.now())/1000;
- dial(remaining,span,gap?'ПЕРЕРЫВ':t?'ФРАГМЕНТ':'ТАЙМЕР');
- if(t)volume(Math.max(0,Math.min(1,remaining)));
- if(remaining<=0){if(gap)playRound(1);else finish()}
-}
-function runTimer(){clearInterval(timer);timer=setInterval(tick,50);tick()}
-function failed(token){
- if(token!==epoch)return;
- stop();mode='error';label('Звук не запустился','Проверьте начало фрагмента и файл. Повторите запуск или отмените раунд.');controls()
-}
-function playRound(delta){
- if(!game||game.audio.length&&!hasAudio()||game.pos+delta>game.order.length||game.pos+delta<0)return;
- stop();game.pos+=delta;$('private').open=false;showGame();
- if(delta<0||!game.pos)return;
- const token=epoch,t=trackAt(game.pos);
- span=remaining=t?.len||game.dur;
- function begin(){
- if(token!==epoch)return;
- mode='song';deadline=performance.now()+span*1000;
- label(t?'Угадайте песню':'Таймер без музыки',t?'Найдите название на карточке.':'Включите песню на другом устройстве.');
- controls();runTimer();awake()
- }
- if(!t){begin();return}
- mode='loading';sound();volume(1);awake();label('Загрузка…','Готовим фрагмент.');controls();
- player.onended=()=>{if(token===epoch)finish()};
- player.onerror=()=>failed(token);
- player.onloadedmetadata=()=>{
- if(token!==epoch)return;
- if(t.start>=player.duration)return failed(token);
- span=remaining=Math.min(t.len||game.dur,player.duration-t.start);
- if(Math.abs(player.currentTime-t.start)>.1)player.currentTime=t.start;
- };
- player.src=t.url+'#t='+t.start;
- player.play().then(begin).catch(()=>failed(token))
-}
-function hold(){
- if(mode!=='song'&&mode!=='gap')return;
- held=mode;mode='held';clearInterval(timer);player.pause();sleepOK();
- label('На паузе',held==='gap'?'Отсчёт до следующей песни приостановлен.':'Продолжите с того же места или повторите отрывок.');controls()
-}
-function resume(){
- const token=epoch,what=held;
- function again(){
- if(token!==epoch)return;
- mode=what;deadline=performance.now()+remaining*1000;
- label(mode==='gap'?'Отмечайте песню':hasAudio()?'Угадайте песню':'Таймер без музыки',mode==='gap'?'Следующий раунд начнётся автоматически.':'Найдите название на карточке.');controls();runTimer();awake()
- }
- if(what==='song'&&hasAudio()){sound();mode='loading';controls();player.play().then(again).catch(()=>failed(token))}else again()
-}
-$('pause').onclick=()=>{if(mode==='held')resume();else if(mode==='idle')playRound(1);else if(mode==='error')playRound(0);else hold()};
-$('next').onclick=()=>playRound(1);$('repeat').onclick=()=>playRound(0);$('undo').onclick=()=>playRound(-1);
-$('auto').onchange=()=>{if(!$('auto').checked&&(mode==='gap'||mode==='held'&&held==='gap')){stop();showGame()}};
-$('bingo').onclick=()=>{hold();$('private').open=true;$('who').focus();$('private').scrollIntoView({block:'nearest'})};
-$('private').ontoggle=()=>{if($('private').open)hold()};
-document.addEventListener('visibilitychange',()=>{if(page===4&&document.hidden){if(mode==='loading')failed(epoch);else hold()}});
-document.addEventListener('keydown',e=>{if(page===4&&e.code==='Space'&&!e.repeat&&!e.target.closest('button,input,summary,select,textarea')){e.preventDefault();$('pause').click()}});
+$('mark').onclick=()=>advance(1);
+$('undo').onclick=()=>advance(-1);
+$('bingo').onclick=()=>{$('private').open=true;$('who').focus()};
+$('who').onchange=()=>{$('result').textContent=''};
 $('verify').onclick=()=>{
- hold();
  const a=game.cards[val('who')],l=lines(5).slice(0,game.d).filter(line=>line.every(i=>a[i]<game.pos));
  $('result').textContent=l.length?'Бинго! Сверьте зачёркнутые песни — '+l.map(line=>line.map(i=>game.order[a[i]]).join(' • ')).join(' / '):'Пока нет полной линии.'
 };
-let context,peaks,buffer,reading=0;
-const wave=$('wave'),ctx=wave.getContext('2d');
-function clip(){const t=tracks[selected];return [Number(t.start.value),Number(t.len.value)||val('duration')]}
-function fmt(seconds){return Math.floor(seconds/60)+':'+(seconds%60).toFixed(1).padStart(4,'0')}
-function draw(){
- const t=tracks[selected];if(!t)return;
- const [start,len]=clip(),D=t.seconds||1,end=Math.min(start+len,D);
- $('trim').max=Math.max(0,D-.1);$('trim').value=start;
- $('clipTime').textContent=fmt(start)+' — '+fmt(end)+'  /  '+fmt(D)+(start>=D?' · Старт за пределами записи':end<start+len?' · До конца записи':'');
- ctx.clearRect(0,0,1400,240);ctx.fillStyle='#387762';ctx.fillRect(start/D*1400,0,(end-start)/D*1400,240);
- if(peaks)peaks.forEach((v,i)=>{ctx.fillStyle=i/700>=start/D&&i/700<end/D?'#ffe19d':'#94bfb4';ctx.fillRect(i*2,120-v,1.5,2*v)});
- ctx.fillStyle='#ff8972';ctx.fillRect(aud.currentTime/D*1400,0,4,240)
-}
-function setPoint(x){const t=tracks[selected];if(!t)return;aud.pause();clearInterval(previewTimer);t.start.value=Math.max(0,Math.min(x,(t.seconds||1)-.1)).toFixed(1);aud.currentTime=+t.start.value;draw()}
-wave.onpointerdown=e=>{wave.setPointerCapture(e.pointerId);seek(e)};
-wave.onpointermove=e=>{if(wave.hasPointerCapture(e.pointerId))seek(e)};
-function seek(e){const rect=wave.getBoundingClientRect();setPoint((e.clientX-rect.left)/rect.width*tracks[selected].seconds||0)}
-$('trim').oninput=()=>setPoint(val('trim'));$('stamp').onclick=()=>setPoint(aud.currentTime);
-$('backSec').onclick=()=>setPoint(clip()[0]-1);$('forwardSec').onclick=()=>setPoint(clip()[0]+1);
-$('duration').oninput=draw;aud.ontimeupdate=draw;
-async function select(i,play){
- const id=++reading;clearInterval(previewTimer);aud.pause();selected=i;const t=tracks[i];buffer=peaks=null;
- tracks.forEach((v,k)=>v.row.classList.toggle('active',i===k));$('listen').textContent=t.title.value;
- $('waveInfo').textContent='Строим звуковую дорожку…';$('suggest').disabled=true;
- aud.src=t.url;aud.currentTime=+t.start.value;aud.onloadedmetadata=()=>{if(id===reading){t.seconds=aud.duration;draw()}};
- if(play)aud.play().catch(()=>error('Не удалось открыть аудио.'));
- try{
- context??=new AudioContext();let decoded=await context.decodeAudioData(await t.blob.arrayBuffer());if(id!==reading)return;
- buffer=decoded;t.seconds=decoded.duration;const data=decoded.getChannelData(0);
- peaks=range(700).map(i=>{let m=0;for(let k=Math.floor(i*data.length/700);k<(i+1)*data.length/700;k+=9)m=Math.max(m,Math.abs(data[k]));return Math.min(115,2+m*110)});
- $('waveInfo').textContent='Нажмите на дорожку или потяните ползунок. «Найти повтор» ищет похожие участки записи. Проверьте припев на слух.';$('suggest').disabled=false;draw()
- }catch{if(id===reading)$('waveInfo').textContent='Не удалось разобрать дорожку. Проверьте воспроизведение вручную.'}
-}
-$('cut').onclick=()=>{
- clearInterval(previewTimer);const [start,len]=clip();aud.currentTime=start;aud.play().catch(()=>error('Ошибка воспроизведения'));
- previewTimer=setInterval(()=>{if(aud.currentTime>=start+len||aud.ended){aud.pause();clearInterval(previewTimer)}},35)
-};
-// Compare normalized spectral energy across repeated sections, using a coarse time grid.
-function repeated(b,len){
- const bDuration=b.duration,y=b.getChannelData(0),sr=b.sampleRate,n=Math.min(1200,Math.floor(b.duration*2)),w=Math.min(32,Math.max(8,Math.round(len*2)));
- if(n<2*w+12)return null;
- const coeff=[90,155,250,375,520,720,950,1300,1800,2500,3400,4700].map(f=>2*Math.cos(2*Math.PI*f/sr));
- const frames=range(n).map(i=>{
- let offset=Math.floor(i*.5*sr),v=coeff.map(c=>{let a=0,z=0;for(let k=0;k<1024;k++){let q=(y[offset+k]||0)+c*a-z;z=a;a=q}return Math.log1p(Math.max(0,a*a+z*z-c*a*z))});
- let mean=v.reduce((x,a)=>x+a,0)/v.length;return [...v.map(x=>x-mean),mean]});
- let best=-Infinity,at=null;
- for(let delta=w+10;delta<n-w;delta++){
- let score=0,sim=[];
- for(let i=0;i<n-delta;i++){
- let a=frames[i],b=frames[i+delta],dot=0,aa=0,bb=0;
- for(let k=0;k<12;k++){dot+=a[k]*b[k];aa+=a[k]*a[k];bb+=b[k]*b[k]}
- sim[i]=dot/Math.sqrt(aa*bb+.1)+.04*Math.min(a[12],b[12]);score+=sim[i]-(sim[i-w]||0);
- let start=i-w+1;if(start>=8&&start/2+len<=bDuration&&score>best){best=score;at=start/2}
- }
- }
- return at
-}
-$('suggest').onclick=()=>{if(!buffer)return;const at=repeated(buffer,clip()[1]);if(at!==null)setPoint(at);$('waveInfo').textContent=at===null?'Не найден подходящий повтор. Выберите отрывок вручную.':'Возможный припев с '+fmt(at)+'. Прослушайте и при необходимости сдвиньте начало.'};
 function firstRound(g){return Math.min(...g.cards.map(a=>milestones(a,g.d)[1]))}
 function forecast(g){
  const counts=g.order.map((_,k)=>g.cards.filter(c=>c.includes(k)).length);
@@ -513,14 +359,11 @@ function forecast(g){
  const first=firstRound(g),near=g.cards.map(a=>milestones(a,g.d)[0]);
  const checkpoints=g.songs.length===40?[5,15,25,30,31,34]:[...new Set([.2,.5,.75,.9,1].map(f=>Math.floor((first-1)*f)))];
  $('stats').replaceChildren(...checkpoints.map(n=>{const x=el('div','Раунд '+n);x.append(el('strong',near.filter(k=>k<=n).length+' / '+near.length));return x}));
- $('forecast').textContent='Первое бинго — раунд '+first+'. Автопереход остановится после фрагмента для проверки.'+(g.songs.length===40?' Если никто не объявит победу, на 36-м треке линия станет возможной у всех.':'')
+ $('forecast').textContent='Первое бинго — раунд '+first+'. Ведущий отмечает каждую сыгранную песню вручную.'+(g.songs.length===40?' Если никто не объявит победу, на 36-м треке линия станет возможной у всех.':'')
 }
-// File layout: eight-byte magic, little-endian metadata size, UTF-8 JSON, original audio blobs.
 function pack(g){
- if(g.audio.some(t=>!t.blob))throw Error('Сначала верните исходные аудиофайлы на шаге «Игра».');
- const meta={...g,audio:g.audio.map(t=>({file:t.file,size:t.blob.size,type:t.blob.type,start:t.start,len:t.len}))};
- const bytes=new TextEncoder().encode(JSON.stringify(meta)),size=new DataView(new ArrayBuffer(4));size.setUint32(0,bytes.length,true);
- return new Blob(['NYLOTO03',size,bytes,...g.audio.map(t=>t.blob)],{type:'application/octet-stream'})
+ const bytes=new TextEncoder().encode(JSON.stringify({...g,audio:[]})),size=new DataView(new ArrayBuffer(4));size.setUint32(0,bytes.length,true);
+ return new Blob(['NYLOTO03',size,bytes],{type:'application/octet-stream'})
 }
 async function unpack(file){
  const h=await file.slice(0,12).arrayBuffer(),decoder=new TextDecoder();
@@ -539,29 +382,26 @@ async function unpack(file){
  check(!g.audio.length||g.audio.length===N);
  for(let t of g.audio){
  check(typeof t.file==='string'&&typeof t.type==='string'&&int(t.size,1,file.size-offset)&&Number.isFinite(t.start)&&t.start>=0&&Number.isFinite(t.len)&&t.len>=1&&t.len<=600);
- t.blob=new File([file.slice(offset,offset+t.size)],t.file,{type:t.type.startsWith('audio/')?t.type:''});offset+=t.size
+ // Legacy saves may contain songs. Skip their bytes without reading the recordings.
+ offset+=t.size
  }
- check(offset===file.size);return g
+ check(offset===file.size);g.audio=[];return g
 }
 $('export').onclick=()=>{
  try{
- const blob=pack(game),a=el('a','');a.href=URL.createObjectURL(blob);a.download='Музлото-'+game.id.slice(-5)+'-раунд-'+game.pos+'.loto';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),120000);
- $('receipt').classList.add('notice');$('receipt').textContent='Партия № '+game.id.slice(-5)+' · '+game.audio.length+' записей · '+(blob.size/1048576).toFixed(2)+' МБ. Проверьте загрузки.'
+ const blob=pack(game);download(blob,'Музлото-'+game.id.slice(-5)+'-раунд-'+game.pos+'.loto');
+ $('receipt').classList.add('notice');$('receipt').textContent='Партия № '+game.id.slice(-5)+' · Сыграно '+game.pos+'. Файл без музыки.'
  }catch(e){$('receipt').classList.add('notice');$('receipt').textContent=e.message}
 };
 $('openProject').onclick=()=>$('restoreProject').click();
 function applyGame(g){
  $('num').value=g.names.length;people(g.names);$('songs').value=g.songs.join('\n');
- for(let [id,v] of Object.entries({diag:g.d,pct:g.p,floorRound:g.f,duration:g.dur,gap:g.gap}))$(id).value=v;
- if(g.audio[0]?.blob){
- loadFiles(g.audio.map(t=>t.blob));
- tracks.forEach((v,i)=>{const a=g.audio[i];a.url=v.url;v.title.value=g.songs[i];v.start.value=a.start;v.len.value=a.len})
- }
+ for(let [id,v] of Object.entries({diag:g.d,pct:g.p,floorRound:g.f}))$(id).value=v;
 }
 $('restoreProject').onchange=async e=>{
  const file=e.target.files[0];if(!file)return;e.target.value='';
  try{const g=await unpack(file);if(game&&!confirm('Открыть сохранённую партию вместо текущей?'))return;
- stop();$('files').value='';game=g;loadFiles([]);applyGame(game);persist();go(g.pos?4:3);$('receipt').textContent='Открыта партия № '+game.id.slice(-5)+' · Раунд '+game.pos
+ game=g;applyGame(game);persist();go(g.pos?4:3);$('receipt').textContent='Открыта партия № '+game.id.slice(-5)+' · Сыграно '+game.pos;
  }catch{$('receipt').classList.add('notice');$('receipt').textContent='Не удалось прочитать файл .loto. Проверьте версию и целостность файла.'}
 };
 if(game)applyGame(game);
