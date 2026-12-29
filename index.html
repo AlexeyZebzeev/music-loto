@@ -28,10 +28,24 @@ body.live #nav{margin:8px 0}
 #play summary{padding:5px 0}
 
 #songs{min-height:230px}#order{overflow-wrap:anywhere;max-height:42vh;overflow:auto;padding-left:28px}
-#order li,#history li{padding:7px 3px;border-bottom:1px solid var(--line)}
+#order li{padding:7px 3px;border-bottom:1px solid var(--line)}
 #current{font:normal clamp(27px,4vw,40px)/1.15 Georgia,serif;overflow-wrap:anywhere;margin:12px 0 24px}
-#last,#result,#history,#orderText{overflow-wrap:anywhere}
-#last{color:#d2ede0;font-size:15px;margin:12px 0 0}
+#result,#queue,#orderText{overflow-wrap:anywhere}
+#queue{list-style:none;padding:0;margin:0;max-height:42vh;max-height:42svh;min-height:180px;overflow:auto;position:relative;overscroll-behavior:contain}
+#queue li{display:grid;grid-template-columns:3ch 1fr auto;align-items:center;gap:10px;padding:12px 10px;min-height:48px;border-bottom:1px solid var(--line);font-size:16px}
+#queue small{font-variant-numeric:tabular-nums;color:#597066}
+#queue .played{color:#66776d;background:#f1f3eb}
+#queue [aria-current]{background:#ffedc5;font-weight:700;color:#183d32;border-left:4px solid #d99326;padding-left:6px}
+#queue b{font-size:12px;color:#27654d}
+.queueTitle{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px}
+.queueTitle h3{margin:0;font-size:17px}
+#locate{background:transparent;color:var(--green);padding:4px;font-size:13px}
+#queueBox{margin:10px 0 14px}
+#play .deck{padding-bottom:8px}#play .hostBar{padding-top:2px}
+#play #current{margin:8px 0 14px}
+#play #undo{min-height:40px}
+@media(min-width:800px){#play{display:grid;grid-template-columns:1fr 1.15fr;grid-template-rows:auto 1fr;align-items:start}#play .deck,#play .hostBar{grid-column:1;min-width:0}#play .hostBar{padding-top:16px}#play #queueBox{grid-column:2;grid-row:1/3;min-width:0;padding:0 18px}#queue{max-height:65vh}}
+@media(max-width:799px){#queueBox{padding:0 14px}#queue li{padding-block:10px}}
 #mark,#bingo{width:100%;font-size:17px;min-height:54px}
 #mark{background:#ffda90;color:#133831}
 #undo{padding-left:0}#orderText{margin-top:8px;min-height:165px}
@@ -85,14 +99,17 @@ body.live main{padding:6px 9px 26px}body.live #tools:before{font-size:16px}body.
 <progress id="progress" aria-label="Сыграно песен"></progress>
 <div class="kicker" id="prompt"></div><h2 id="current" aria-live="polite"></h2>
 <button id="mark">Сыграно ✓</button>
-<p id="last"></p><button id="undo">↶ Отменить последнюю отметку</button>
+<button id="undo">↶ Отменить последнюю отметку</button>
 </div>
+<section id="queueBox" aria-label="Очередь">
+<div class="queueTitle"><h3>Порядок песен</h3><button id="locate">К текущей ↓</button></div>
+<ol id="queue" tabindex="0" aria-label="Песни по порядку"></ol>
+</section>
 <div class="hostBar"><button id="bingo" class="go">Бинго! Проверить</button>
 <details id="private"><summary>Проверка карточки</summary>
 <p class="muted">Учитываются только песни с отметкой «Сыграно». Сверьте линию с отметками на бумаге.</p>
 <label for="who">Кто объявил бинго?</label><select id="who"></select>
 <button id="verify">Проверить линию</button><p id="result" role="status"></p></details>
-<details><summary>Уже сыграны</summary><ol reversed id="history" class="history"></ol></details>
 <details><summary>Подсказка ведущему</summary><p>После каждого фрагмента нажимайте «Сыграно». При повторе не нажимайте ещё раз. Если игрок крикнул «Бинго!», сначала отметьте прозвучавшую песню, затем проверьте карточку.</p></details>
 </div></section>
 <p id="alert" role="alert"></p></main><div class="printcards" id="paper"></div><script>
@@ -330,12 +347,25 @@ function showGame(){
  $('progress').max=order.length;$('progress').value=pos;
  $('prompt').textContent=finished?'Конец плейлиста':'Включите в плеере · Раунд '+(pos+1);
  $('current').textContent=finished?'Все песни сыграны':order[pos];
- $('last').textContent=pos?'Последняя отметка · '+pos+'. '+order[pos-1]:'Нажмите «Сыграно» после того, как гости услышат песню.';
  $('mark').hidden=finished;$('undo').hidden=!pos;
- $('history').replaceChildren(...order.slice(0,pos).reverse().map(s=>el('li',s)));
+ $('queue').replaceChildren(...order.map((song,i)=>{
+  const row=el('li',''),status=el('b','');
+  row.append(el('small',String(i+1).padStart(2,'0')),el('span',song),status);
+  if(i<pos){row.className='played';status.textContent='✓';status.setAttribute('aria-label','Сыграно')}
+  if(i===pos){row.setAttribute('aria-current','step');status.textContent='Сейчас'}
+  return row
+ }));
+ $('locate').textContent=finished?'К последней':'К текущей';
+ locateTrack();
  $('who').replaceChildren(...names.map((n,i)=>new Option(n,i)));
  $('result').textContent='';$('private').open=false;
 }
+function locateTrack(){
+ const queue=$('queue'),row=queue.children[Math.min(game.pos,game.order.length-1)];
+ // Keep the active track near the top while leaving the page itself in place.
+ queue.scrollTop=Math.max(0,row.offsetTop-8)
+}
+$('locate').onclick=locateTrack;
 function advance(delta){
  if(game.pos+delta<0||game.pos+delta>game.order.length)return;
  game.pos+=delta;persist();showGame()
