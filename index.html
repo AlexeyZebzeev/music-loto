@@ -112,7 +112,7 @@ body.live main{padding:6px 9px 26px}body.live #tools:before{font-size:16px}body.
 <p>Можно взять другого гостя из прежнего состава вместе с его рисунком и поздравлением.</p>
 <label>Кого заменить<select id="seat"></select></label><label>Кто играет вместо него<select id="reserve"></select></label><button class="secondary" id="swap">Заменить гостя</button></div><div id="people"></div><button hidden class="secondary" id="applyLook">Применить оформление без смены песен</button><p class="muted" style="margin-top:16px">Имена попадут на карточки. Ведущего в список добавлять не нужно.</p>
 <div class="actions"><button data-step="1">К правилам →</button><button class="secondary" id="demo">Посмотреть пример на 40 песнях</button></div></div></section>
-<section hidden id="rules" class="panel"><h2>Когда кричать «Бинго!»?</h2><p>Зачеркните пять песен в одну линию. Центральная клетка тоже играет.</p>
+<section hidden id="rules" class="panel"><h2>Когда кричать «Бинго!»?</h2><p>Линия — пять зачёркнутых песен подряд по горизонтали, вертикали или разрешённой диагонали. Центральная клетка тоже играет.</p>
 <label for="scenario">Сценарий</label>
 <select id="scenario"><option value="trio">Три приза · 6 игроков, 40 песен</option><option value="four">Три приза · 4 игрока, 35 песен</option><option value="classic">Классика · одна линия</option></select>
 <div id="guide" class="hint"><strong>Одна карточка на все три этапа</strong>
@@ -168,7 +168,7 @@ body.live main{padding:6px 9px 26px}body.live #tools:before{font-size:16px}body.
 </section>
 <div class="hostBar"><button id="bingo" class="go">Бинго! Проверить</button>
 <details id="private"><summary>Проверка карточки</summary>
-<p class="muted">Учитываются только песни с отметкой «Сыграно». Сверьте линии с отметками на бумаге.</p>
+<p class="muted">Учитываются только песни с отметкой «Сыграно». Сверьте результат с отметками на бумаге.</p>
 <label for="who">Кто объявил бинго?</label><select id="who"></select>
 <button id="verify">Проверить линию</button><p id="result" role="status"></p><button id="grant" class="go" hidden>Подтвердить приз</button></details>
 <div id="board" hidden><div id="winners"></div><button id="revoke" class="secondary">Отменить последний приз</button></div>
@@ -321,13 +321,13 @@ function finale(g){
  return {...g,order,cards,pos:0}
 }
 const medals=['🥉 Бронза','🥈 Серебро','🥇 Золото'];
-const windows=[[17,20],[26,29],[34,35]];
+const prizeWindows={4:[[15,17],[23,25]],6:[[17,20],[26,29]]};
 function finishes(c,L){
  return L.map(l=>Math.max(...l.map(k=>c[k]))+1).sort((a,b)=>a-b)
 }
 function targets(g){
  const L=lines(5).slice(0,g.d),times=g.cards.map(c=>finishes(c,L));
- return windows.map((_,k)=>Math.min(...times.map(t=>t[k])))
+ return range(3).map(k=>k===2&&g.fullGold?Math.min(...g.cards.map(c=>Math.max(...c)+1)):Math.min(...times.map(t=>t[k])))
 }
 function chooseRoles(g,r){
  const fixed=g.picks||[],free=shuffle(range(g.names.length).filter(j=>!fixed.includes(j)&&!g.out?.includes(j)),r);
@@ -341,66 +341,53 @@ function fourSchedules(r){
   const skip=shuffle([0,1,2,Math.floor(r()*3)],r);
   skip.forEach((v,j)=>{for(let k=0;k<3;k++)if(k!==v)plans[j].push(start+k)})
  }
- return plans.map(p=>p.concat([30,31,32,33,34]))
+ return plans
 }
-function closeTo(c,L,round,k){
- const missing=new Map();let full=0;
- for(const line of L){
-  const left=line.filter(i=>c[i]>=round);
-  if(!left.length)full++;
-  if(left.length===1)missing.set(left[0],(missing.get(left[0])||0)+1)
+// Keep the first two stages intact. Move late marks to unused songs after silver.
+// All indices are zero-based. Only the gold card finishes with two tracks left.
+function fullPools(plan,roles,r,N,after){
+ const last=N-1,gold=roles[2],others=shuffle(roles.filter(j=>j!==gold),r);
+ const pools=plan.map(p=>p.concat(range(5).map(i=>N-5+i)));
+ const usage=range(N).map(k=>pools.filter(c=>c.includes(k)).length);
+ function move(j,k){
+  const c=pools[j];
+  const next=shuffle(range(N-5).filter(i=>i>=after&&!c.includes(i)),r)
+   .sort((a,b)=>usage[a]-usage[b])[0];
+  if(next===undefined)return false;
+  c[c.indexOf(k)]=next;usage[k]--;usage[next]++;return true
  }
- return full<k&&full+Math.max(0,...missing.values())>=k
-}
-function quartet(g,r,roles,order,L){
- for(let attempt=0;attempt<30;attempt++){
-  const plan=fourSchedules(r),cards=[],occupied=range(25).map(()=>new Set());
-  const due=[[15,17],[23,25],[30,31]].map(([lo,hi],i)=>shuffle(plan[roles[i]].map(x=>x+1).filter(t=>t>=lo&&t<=hi),r)[0]);
-  // At 32 only three empty cells remain. At least four lines must already be complete.
-  if(attempt>3)due[2]=30;
-  if(!plan[roles[2]].includes(due[2]-1))continue;
-  for(const role of [3,2,1,0]){
-   const j=roles[role];let found=false;
-   for(let tries=0;tries<3500;tries++){
-    const c=shuffle(plan[j],r);
-    if(c.some((v,i)=>occupied[i].has(v)))continue;
-    const t=finishes(c,L);
-    if(!due.every((v,k)=>role===k?t[k]===v:t[k]>v))continue;
-    if(role<3&&t[role+1]===due[role])continue;
-    if(role>0&&!closeTo(c,L,due[role-1]-1,role))continue;
-    cards[j]=c;c.forEach((v,i)=>occupied[i].add(v));found=true;break
-   }
-   if(!found)break
-  }
-  if(cards.filter(Boolean).length===4)return {...g,order,cards,pos:0,awards:[]}
+ if(!move(gold,last)||!move(gold,last-1))return null;
+ // One backup finishes one round later. Split the other cards across the last songs.
+ for(const [i,j] of others.entries()){
+  if(!move(j,i===0?last:i%2?last-1:last-2))return null
  }
- throw Error('Не удалось разнести этапы. Создайте расклад ещё раз.')
+ return pools
 }
 function trio(g){
  const r=rng(hash(g.id+'trio')),order=hostOrder(g),L=lines(5).slice(0,g.d);
- // Choose roles before constructing the grids, independently of seating order.
- const roles=chooseRoles(g,r);
- if(g.names.length===4)return quartet(g,r,roles,order,L);
- for(let attempt=0;attempt<24;attempt++){
-  const plan=sixSchedules(r,shuffle(range(6),r),roles[2]);
+ const roles=chooseRoles(g,r),n=roles.length,N=order.length;
+ for(let attempt=0;attempt<80;attempt++){
+  const plan=n===4?fourSchedules(r):sixSchedules(r,shuffle(range(n),r),roles[2]);
   if(!plan)continue;
+  const due=prizeWindows[n].map(([lo,hi],i)=>
+   shuffle(plan[roles[i]].map(k=>k+1).filter(t=>t>=lo&&t<=hi),r)[0]);
+  if(!due.every(Boolean))continue;
+  const pools=fullPools(plan,roles,r,N,due[1]);
+  if(!pools)continue;
   const cards=[],occupied=range(25).map(()=>new Set());
   for(const [role,j] of roles.entries()){
-   const pool=plan[j].concat([35,36,37,38,39]);
-   const allowed=windows.map(([lo,hi],i)=>role===i?[lo,hi]:[hi+1,40]);
-   if(role<3&&!pool.some(x=>x+1>=allowed[role][0]&&x+1<=allowed[role][1]))break;
    let found=false;
-   for(let tries=0;tries<6000;tries++){
-    const c=shuffle(pool,r);
+   for(let tries=0;tries<4000;tries++){
+    const c=shuffle(pools[j],r);
     if(c.some((v,i)=>occupied[i].has(v)))continue;
     const t=finishes(c,L);
-    if(!allowed.every(([lo,hi],i)=>t[i]>=lo&&t[i]<=hi))continue;
-    if(role<3&&t[role]===t[role+1])continue;
+    if(!due.every((v,k)=>role===k?t[k]===v:t[k]>v))continue;
+    if(role<2&&t[role+1]===due[role])continue;
     cards[j]=c;c.forEach((v,i)=>occupied[i].add(v));found=true;break
    }
    if(!found)break
   }
-  if(cards.filter(Boolean).length===6)return {...g,order,cards,pos:0,awards:[]}
+  if(cards.filter(Boolean).length===n)return {...g,order,cards,pos:0,awards:[],fullGold:true}
  }
  throw Error('Не удалось разнести этапы. Создайте расклад ещё раз.')
 }
@@ -617,8 +604,8 @@ function validPlan(g){
 }
 function refreshScenario(){
  $('classic').hidden=staged();$('guide').hidden=!staged();
- $('schedule').textContent=small()?'🥉 1 линия · 15–17-я песня\n🥈 2 линии · 23–25-я песня\n🥇 3 линии · 30–31-я песня':'🥉 1 линия · 17–20-я песня\n🥈 2 линии · 26–29-я песня\n🥇 3 линии · 34–35-я песня';
- $('why').textContent=small()?'Для четверых · 35 песен. На поле 5×5 у каждого 25 названий. Из каждых трёх песен до 30-й две есть на вашей карточке. Последние пять есть у всех и дают шанс наверстать пропущенное.':'Для шестерых · 40 песен. На поле 5×5 у каждого 25 названий. Каждую из первых 35 песен отмечают трое или четверо. Последние пять есть у всех.';
+ $('schedule').textContent=small()?'🥉 1 линия · 15–17-я песня\n🥈 2 линии · 23–25-я песня\n🥇 Вся карточка · 33-я песня':'🥉 1 линия · 17–20-я песня\n🥈 2 линии · 26–29-я песня\n🥇 Вся карточка · 38-я песня';
+ $('why').textContent='Бронзу получает первый, кто закрыл линию. Серебро — первый из оставшихся, кто закрыл две. Главный победитель — первый из оставшихся, кто закрыл все 25 клеток. Последние две песни — запас, если никто не объявил победу.';
  $('demo').textContent='Посмотреть пример на '+required()+' песнях';
  $('music').querySelector('p').textContent=staged()?'Для этого сценария нужно ровно '+required()+' разных песен.':'Вставьте от 25 до 300 названий. Сайт перемешает их и подготовит карточки.';
  $('pickPanel').hidden=staged()&&val('num')!==expected();
@@ -673,12 +660,12 @@ function showCards(){
  const g=game;$('applyLook').hidden=false;forecast(g);$('paper').replaceChildren();$('choose').replaceChildren();
  $('order').replaceChildren(...g.order.map(s=>el('li',s)));
  $('orderStatus').textContent='';$('orderText').hidden=true;$('playlist').open=false;
- $('info').textContent=g.names.length+' листов A4 · '+g.songs.length+' песен · '+(g.awards?'Три приза':g.p+'%')+' · Партия '+g.id.slice(-5);
+ $('info').textContent=g.names.length+' листов A4 · '+g.songs.length+' песен · '+(g.awards?(g.fullGold?'Золото за всю карточку':'Старые правила · золото за 3 линии'):g.p+'%')+' · Партия '+g.id.slice(-5);
  g.names.forEach((name,i)=>{
  const look=designFor(g.designs?.[i],i),style=styles.find(t=>t[0]===look.theme);
  const box=el('article','');box.className='ticket';decorate(box,style);
  box.innerHTML='<div class="banner"><div class="kicker">Музыкальное лото</div><div class="event">Вечеринка: Новогодний холодец 2027</div><h2></h2>'+picture(look.theme)+'</div><p class="ruleLine">Закрой 5 песен '+(g.d===12?'по горизонтали, вертикали или диагонали ':'по горизонтали или вертикали ')+'и крикни «Бинго!»</p><div class="grid"></div><div class="serial"></div><footer></footer>';
- if(g.awards)box.querySelector('.ruleLine').textContent='Бронза · 1 линия     /     Серебро · 2     /     Золото · 3     —     '+(g.d===12?'с диагоналями':'без диагоналей');
+ if(g.awards)box.querySelector('.ruleLine').textContent='Бронза · 1 линия     /     Серебро · 2     /     Золото · '+(g.fullGold?'25 из 25':'3 линии')+'  —  '+(g.d===12?'с диагоналями':'без диагоналей');
  const heading=box.querySelector('h2'),footer=box.querySelector('footer');
  heading.textContent=name;
  if(name.length>9)heading.style.fontSize=name.length>17?'3.5cqw':'4.6cqw';
@@ -713,19 +700,22 @@ function showGame(){
 function completed(g,j,n=g.pos){
  return lines(5).slice(0,g.d).filter(l=>l.every(i=>g.cards[j][i]<n))
 }
+function qualifies(g,j,stage,pos=g.pos){
+ return g.fullGold&&stage===2?g.cards[j].every(k=>k<pos):completed(g,j,pos).length>stage
+}
 function eligible(g,j){
- return !g.out?.includes(j)&&g.awards.length<3&&!g.awards.some(a=>a.j===j)&&completed(g,j).length>g.awards.length
+ return !g.out?.includes(j)&&g.awards.length<3&&!g.awards.some(a=>a.j===j)&&qualifies(g,j,g.awards.length)
 }
 function showStage(){
  const a=game.awards,k=a?.length,done=k===3;
  $('stage').hidden=!a;$('board').hidden=!k;$('grant').hidden=true;
  $('bingo').hidden=$('private').hidden=done;
- $('verify').textContent=a?'Проверить линии':'Проверить линию';
+ $('verify').textContent=game.fullGold&&k===2?'Проверить карточку':a?'Проверить линии':'Проверить линию';
  for(const j of game.out||[]){const o=$('who').options[j];o.disabled=true;o.textContent+=' · вне зачёта'}
  $('who').selectedIndex=game.names.findIndex((_,j)=>!game.out?.includes(j)&&!a?.some(v=>v.j===j));
  if(!a)return;
- $('stage').textContent=done?'Все три приза вручены':medals[k]+' · '+['1 линия','2 линии','3 линии'][k];
- $('winners').replaceChildren(...a.map(({j,pos},i)=>el('p',medals[i]+' · '+game.names[j]+' · раунд '+pos)));
+ $('stage').textContent=done?'Все три приза вручены':medals[k]+' · '+['1 линия','2 линии',game.fullGold?'Вся карточка · 25 из 25':'3 линии'][k];
+ $('winners').replaceChildren(...a.map(({j,pos},i)=>el('p',(game.fullGold&&i===2?'🥇 Главный победитель':medals[i])+' · '+game.names[j]+' · раунд '+pos)));
  for(let {j} of a)$('who').options[j].disabled=true;
 
 }
@@ -737,7 +727,7 @@ $('revoke').onclick=()=>{
 $('grant').onclick=()=>{
  const j=val('who');
  if(!game.awards||!eligible(game,j)||$('grant').hidden||$('grant').dataset.player!==String(j))return;
- if(!confirm(medals[game.awards.length]+' — '+game.names[j]+'. Линии на бумаге проверены?'))return;
+ if(!confirm(medals[game.awards.length]+' — '+game.names[j]+'. Отметки на бумаге проверены?'))return;
  game.awards.push({j,pos:game.pos});persist();showGame()
 };
 function locateTrack(){
@@ -759,7 +749,10 @@ $('verify').onclick=()=>{
  if(game.out?.includes(val('who'))){$('grant').hidden=true;$('result').textContent='Этот игрок вне зачёта.';return}
  if(game.awards){
   const j=val('who'),ls=completed(game,j),need=game.awards.length+1,ok=eligible(game,j);
-  $('result').textContent=(ok?'Сверьте с бумагой. ':'')+'Полных линий — '+ls.length+', нужно '+need+'.'+ls.map((l,i)=>'\n\n'+(i+1)+'. '+l.map(k=>game.order[game.cards[j][k]]).join(' • ')).join('');
+  if(game.fullGold&&need===3){
+   const count=game.cards[j].filter(k=>k<game.pos).length;
+   $('result').textContent='Прозвучало '+count+' из 25. '+(ok?'Проверьте все 25 отметок на бумаге.':'Для золота нужна вся карточка.')
+  }else $('result').textContent=(ok?'Сверьте с бумагой. ':'')+'Полных линий — '+ls.length+', нужно '+need+'.'+ls.map((l,i)=>'\n\n'+(i+1)+'. '+l.map(k=>game.order[game.cards[j][k]]).join(' • ')).join('');
   $('grant').hidden=!ok;$('grant').dataset.player=j;
   if(ok)$('grant').textContent='Вручить приз · '+game.names[j];
   return
@@ -774,8 +767,8 @@ function forecast(g){
  const low=Math.min(...common),high=Math.max(...common);
  $('spread').textContent=(distinctCells(g.cards)?'Общие песни у всех стоят в разных клетках. ':'')+
  (low===25?'Набор одинаковый, так как в списке 25 песен. Добавьте больше песен для разных наборов.':'У двух игроков совпадает '+(low===high?low:'от '+low+' до '+high)+' песен из 25.')+
- (g.awards&&g.cards.length===4?' Из первых 30 песен десять есть у двоих и двадцать у троих. Последние пять есть у всех.':'')+
- (counts.length===40&&g.cards.length===6&&counts.slice(0,35).every(v=>v===3||v===4)?' Каждая из первых 35 песен есть у 3 или 4 игроков. Последние пять есть у всех, чтобы до финала у каждого оставались незакрытые клетки.':'');
+ (g.fullGold?' Золото — за все 25 клеток. Если заявки нет, продолжайте до конца списка.':g.awards&&g.cards.length===4?' Из первых 30 песен десять есть у двоих и двадцать у троих. Последние пять есть у всех.':'')+
+ (!g.fullGold&&counts.length===40&&g.cards.length===6&&counts.slice(0,35).every(v=>v===3||v===4)?' Каждая из первых 35 песен есть у 3 или 4 игроков. Последние пять есть у всех, чтобы до финала у каждого оставались незакрытые клетки.':'');
  const first=firstRound(g),near=g.cards.map(a=>milestones(a,g.d)[0]);
  const checkpoints=g.awards?[5,10,15,20,25,30]:g.songs.length===40?[5,15,25,30,31,34]:[...new Set([.2,.5,.75,.9,1].map(f=>Math.floor((first-1)*f)))];
  $('stats').replaceChildren(...checkpoints.map(n=>{const x=el('div','Раунд '+n);x.append(el('strong',near.filter(k=>k<=n).length+' / '+near.length));return x}));
@@ -803,11 +796,12 @@ async function unpack(file){
  check(g.cards.every(c=>Array.isArray(c)&&c.length===25&&new Set(c).size===25&&c.every(k=>int(k,0,N-1))));
  const round=firstRound(g);check(round>=bounds(N,g.p,g.f).min&&g.cards.filter(c=>milestones(c,g.d)[1]===round).length===1);
  check(validPlan(g));
+ check(g.fullGold===undefined||(g.fullGold===true&&Array.isArray(g.awards)));
  if(g.awards!==undefined){
   check(((N===40&&g.names.length===6)||(N===35&&g.names.length===4))&&Array.isArray(g.awards)&&g.awards.length<=3);
   const seen=new Set();let prev=0;
   for(const a of g.awards){
-   check(a&&int(a.j,0,5)&&!seen.has(a.j)&&!g.out?.includes(a.j)&&int(a.pos,prev,g.pos)&&completed(g,a.j,a.pos).length>seen.size);
+   check(a&&int(a.j,0,g.cards.length-1)&&!seen.has(a.j)&&!g.out?.includes(a.j)&&int(a.pos,prev,g.pos)&&qualifies(g,a.j,seen.size,a.pos));
    seen.add(a.j);prev=a.pos
   }
  }
