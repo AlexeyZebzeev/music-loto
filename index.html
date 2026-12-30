@@ -101,6 +101,13 @@ body.live main{padding:6px 9px 26px}body.live #tools:before{font-size:16px}body.
 #exclusions label:has(:checked){background:var(--mint)}#pickPanel,#switchGuest{overflow-wrap:anywhere}
 #choices select,#switchGuest select{width:100%;margin-bottom:10px}
 #pickPanel summary{font-weight:bold;font-size:18px}
+#gameType{display:flex;gap:6px;border-radius:16px;background:#e8eee8;padding:5px;margin-bottom:16px}
+#gameType button{flex:1;background:transparent;color:var(--green);padding:12px 4px;box-shadow:none;font-size:15px}
+#gameType button[aria-pressed=true]{background:var(--green);color:white}
+#pairs{min-height:290px;line-height:1.55}
+#answer{margin:0 0 15px;border-left:3px solid #e6bb65;padding:6px 12px;font-size:18px;overflow-wrap:anywhere}
+#queue .filmAnswer,#order .filmAnswer{display:block;color:#47675e;font-size:14px;font-weight:500;margin-top:4px}
+#queue li{grid-template-columns:3ch minmax(0,1fr) auto}
 </style></head>
 <body><main>
 <header><div class="kicker">Музыкальное лото</div><h1>Вечеринка: Новогодний холодец 2027</h1><p>25 песен на карточке · Отмечайте песни на бумаге</p></header>
@@ -139,11 +146,18 @@ body.live main{padding:6px 9px 26px}body.live #tools:before{font-size:16px}body.
 <p class="muted">Изменения вступят в силу при создании нового расклада. Уже напечатанные карточки останутся прежними.</p>
 <button data-step="2">Добавить песни →</button></section>
 <section hidden id="music" class="panel">
-<h2>Список песен</h2>
+<h2>Что будет на карточках?</h2>
+<div id="gameType" role="group" aria-label="Тип игры"><button id="audioMode" aria-pressed="true">Музыкальное лото</button><button id="filmMode" aria-pressed="false">Кинолото</button></div>
+<div id="cinema" hidden><strong>Угадайте фильм по песне</strong>
+<p>Игроки видят только названия фильмов и сериалов. У ведущего рядом с треком будет ответ. Встроенный список можно менять.</p>
+<label for="pairs">Одна пара на строку · фильм | исполнитель — песня</label>
+<textarea id="pairs" spellcheck="false" placeholder="Шрек | Smash Mouth — All Star"></textarea>
+<button id="resetFilms" class="secondary">Вернуть 40 пар</button></div>
+<div id="audioInput">
 <p>Вставьте от 25 до 300 названий. Для шести игроков рекомендуем 40 песен. Сайт перемешает их и подготовит карточки.</p>
 <p class="muted">Музыку включайте в своём приложении. После генерации вы сможете скопировать порядок песен. Отключите перемешивание во внешнем плеере.</p>
 <label for="songs">Одна песня на строку · до 65 символов</label>
-<textarea id="songs" placeholder="Исполнитель — название песни"></textarea>
+<textarea id="songs" placeholder="Исполнитель — название песни"></textarea></div>
 <p class="hint" id="count"></p>
 <div class="actions"><button id="make" class="go">Создать расклад →</button><button class="secondary" id="sample">Заполнить примером</button></div></section>
 <section hidden id="cards"><div class="panel"><h2>Карточки готовы</h2><p id="info"></p><div class="actions"><button id="print">Печатать все · A4</button><button id="begin" class="go">Начать игру →</button><button class="secondary" id="again">Новый расклад</button></div>
@@ -159,7 +173,7 @@ body.live main{padding:6px 9px 26px}body.live #tools:before{font-size:16px}body.
 <strong id="stage" hidden></strong><div class="deckTop"><span id="round"></span><small id="config"></small></div>
 <progress id="progress" aria-label="Сыграно песен"></progress>
 <div class="kicker" id="prompt"></div><h2 id="current" aria-live="polite"></h2>
-<button id="mark">Сыграно ✓</button>
+<div id="answer" hidden></div><button id="mark">Сыграно ✓</button>
 <button id="undo">↶ Отменить последнюю отметку</button>
 </div>
 <section id="queueBox" aria-label="Очередь">
@@ -407,6 +421,7 @@ function go(i){$('receipt').classList.remove('notice');
  $('receipt').textContent=game?'Сохранение относится к уже созданной партии.':'Карточки, порядок песен и прогресс в одном файле';
  if(i===3)showCards();
  if(i===4){$('private').open=false;showGame()}
+ showType(i>=3?!!game?.films:cinemaOn());
  window.scrollTo(0,0)
 }
 titles.forEach((s,i)=>{let b=el('button',(i+1)+' · '+s);b.onclick=()=>go(i);$('nav').append(b)});
@@ -550,7 +565,91 @@ $('applyLook').onclick=()=>{
  game.designs=partyDesign(game.names);persist();go(3)
 };
 function names(){const a=Array.from($('people').querySelectorAll('input'),o=>norm(o.value));if(list(a.join('\n')).length!==a.length){error('У каждого игрока должно быть своё непустое имя.');return null}return a}
-function songs(){return list($('songs').value)}
+const cinemaSet=[
+ "Звёздная болезнь | Christopher Wilde, Stubby — Hero",
+ "Вне кампуса | Ella Bright — Cherry Pie",
+ "Титаник | Celine Dion — My Heart Will Go On",
+ "Телохранитель | Whitney Houston — I Will Always Love You",
+ "007: Координаты «Скайфолл» | Adele — Skyfall",
+ "8 миля | Eminem — Lose Yourself",
+ "Звезда родилась | Lady Gaga, Bradley Cooper — Shallow",
+ "Армагеддон | Aerosmith — I Don't Want to Miss a Thing",
+ "Рокки 3 | Survivor — Eye of the Tiger",
+ "Опасные мысли | Coolio, L.V. — Gangsta’s Paradise",
+ "Форсаж 7 | Wiz Khalifa, Charlie Puth — See You Again",
+ "Великий Гэтсби | Lana Del Rey — Young and Beautiful",
+ "Пятьдесят оттенков серого | Ellie Goulding — Love Me Like You Do",
+ "Сумерки. Сага. Рассвет — Часть 1 | Christina Perri — A Thousand Years",
+ "Драйв | College, Electric Youth — A Real Hero",
+ "Барби | Dua Lipa — Dance the Night",
+ "Приключения Электроника | Таня Мелёхина, Большой детский хор — Крылатые качели",
+ "Шрек | Smash Mouth — All Star",
+ "Бременские музыканты | Олег Анофриев, Геннадий Гладков — Песенка друзей",
+ "Холодное сердце | Idina Menzel — Let It Go",
+ "Король Лев | Elton John — Can You Feel the Love Tonight",
+ "Зверополис | Shakira — Try Everything",
+ "Выше Радуги | Владимир Пресняков — Зурбаган",
+ "Бумер | Сергей Шнуров — Никого не жалко",
+ "Танец-вспышка | Irene Cara — Flashdance... What a Feeling",
+ "Грязные танцы | Bill Medley, Jennifer Warnes — (I've Had) The Time of My Life",
+ "Охотники за привидениями | Ray Parker Jr. — Ghostbusters",
+ "Гостья из будущего | Татьяна Дасковская — Прекрасное далёко",
+ "Зомби по имени Шон | Queen — Don’t Stop Me Now",
+ "Красотка | Roy Orbison — Oh, Pretty Woman",
+ "Брат | Nautilus Pompilius — Крылья",
+ "Брат 2 | Би-2 — Полковнику никто не пишет",
+ "Дневной дозор | Город 312 — Останусь",
+ "Москва слезам не верит | Сергей Никитин, Татьяна Никитина — Александра",
+ "Д’Артаньян и три мушкетёра | Михаил Боярский и ансамбль «Фестиваль» — Песня мушкетёров",
+ "Чародеи | Лариса Долина — Три белых коня",
+ "Карнавальная ночь | Людмила Гурченко — Пять минут",
+ "Ирония судьбы, или С лёгким паром! | Сергей Никитин — Я спросил у ясеня",
+ "Бриллиантовая рука | Андрей Миронов — Остров невезения",
+ "Кавказская пленница | Аида Ведищева — Песенка о медведях"
+];
+const cinemaOn=()=>!$('cinema').hidden;
+function showType(on){
+ document.querySelector('header .kicker').textContent=on?'Кинолото':'Музыкальное лото';
+ document.querySelector('header p').textContent=on?'25 фильмов на карточке · Угадайте фильм по песне':'25 песен на карточке · Отмечайте песни на бумаге';
+}
+function setType(on){
+ showType(on);
+ $('cinema').hidden=!on;$('audioInput').hidden=$('sample').hidden=on;
+ $('filmMode').setAttribute('aria-pressed',String(on));
+ $('audioMode').setAttribute('aria-pressed',String(!on));
+ if(on&&!$('pairs').value)$('pairs').value=cinemaSet.slice(0,small()?35:40).join('\n');
+ error('');recount()
+}
+function filmList(){
+ const rows=$('pairs').value.split(/\r?\n/).map(norm).filter(Boolean);
+ const films=[],tracks=[],seenFilms=new Map(),seenTracks=new Map();
+ for(const [i,row] of rows.entries()){
+  const parts=row.split('|').map(norm);
+  if(parts.length!==2||parts.some(x=>!x||x.length>65))return {error:'Пара '+(i+1)+' · укажите фильм | исполнитель — песня, до 65 символов в каждой части.'};
+  for(const [k,map] of [seenFilms,seenTracks].entries()){
+   const key=parts[k].toLocaleLowerCase('ru').replaceAll('ё','е');
+   if(map.has(key))return {error:'Повтор '+(k?'песни':'фильма')+' в парах '+map.get(key)+' и '+(i+1)+'.'};
+   map.set(key,i+1)
+  }
+  films.push(parts[0]);tracks.push(parts[1])
+ }
+ return {films,tracks}
+}
+function songs(){return cinemaOn()?filmList().tracks||[]:list($('songs').value)}
+function answerFor(g,track){return g.films?g.films[g.songs.indexOf(track)]:track}
+function hostLabel(g,track,tag){
+ const label=el(tag,track);
+ if(g.films){const a=el('span','Ответ — '+answerFor(g,track));a.className='filmAnswer';label.append(a)}
+ return label
+}
+$('filmMode').onclick=()=>setType(true);
+$('audioMode').onclick=()=>setType(false);
+$('pairs').oninput=()=>{error('');recount()};
+$('resetFilms').onclick=()=>{
+ if(confirm('Заменить текущий список встроенными парами?')){
+  $('pairs').value=cinemaSet.slice(0,small()?35:40).join('\n');error('');recount()
+ }
+};
 function impact(N){
  const p=val('pct'),f=val('floorRound');
  if(!Number.isInteger(p)||p<1||p>99||!Number.isInteger(f)||f<7)return 'Введите целый процент от 1 до 99 и номер раунда от 7.';
@@ -606,14 +705,22 @@ function refreshScenario(){
  $('classic').hidden=staged();$('guide').hidden=!staged();
  $('schedule').textContent=small()?'🥉 1 линия · 15–17-я песня\n🥈 2 линии · 23–25-я песня\n🥇 Вся карточка · 33-я песня':'🥉 1 линия · 17–20-я песня\n🥈 2 линии · 26–29-я песня\n🥇 Вся карточка · 38-я песня';
  $('why').textContent='Бронзу получает первый, кто закрыл линию. Серебро — первый из оставшихся, кто закрыл две. Главный победитель — первый из оставшихся, кто закрыл все 25 клеток. Последние две песни — запас, если никто не объявил победу.';
+ if([35,40].some(n=>$('pairs').value===cinemaSet.slice(0,n).join('\n')))$('pairs').value=cinemaSet.slice(0,required()).join('\n');
+ $('resetFilms').textContent='Вернуть '+required()+' пар';
  $('demo').textContent='Посмотреть пример на '+required()+' песнях';
- $('music').querySelector('p').textContent=staged()?'Для этого сценария нужно ровно '+required()+' разных песен.':'Вставьте от 25 до 300 названий. Сайт перемешает их и подготовит карточки.';
+ $('audioInput').querySelector('p').textContent=staged()?'Для этого сценария нужно ровно '+required()+' разных песен.':'Вставьте от 25 до 300 названий. Сайт перемешает их и подготовит карточки.';
  $('pickPanel').hidden=staged()&&val('num')!==expected();
  $('mismatch').textContent=$('pickPanel').hidden?'На шаге «Гости» выберите '+expected()+' игроков или смените сценарий.':'';
  if(!$('pickPanel').hidden)prizeControls()
 }
 $('scenario').onchange=()=>{refreshScenario();recount()};
 function recount(){
+ if(cinemaOn()){
+  const data=filmList(),n=data.tracks?.length||0;
+  $('count').textContent=data.error||(staged()?n+' из '+required()+' пар · Три приза':n+' пар · нужно от 25 до 300');
+  if(!staged())$('impact').textContent=impact(n>=25&&n<=300?n:50);
+  return
+ }
  if(staged()){
   $('count').textContent=val('num')!==expected()?'Для выбранного сценария нужно '+expected()+' игроков.':songs().length+' из '+required()+' песен · Три приза';
   return
@@ -624,7 +731,7 @@ function recount(){
 }
 $('pct').oninput=$('floorRound').oninput=recount;
 $('songs').oninput=recount;
-function sample(){$('songs').value='В лесу родилась ёлочка|Три белых коня|Пять минут|Снег идёт|Кабы не было зимы|Новогодняя|Зима|Расскажи, Снегурочка|Снежинка|Потолок ледяной|Маленькой ёлочке|Звенит январская вьюга|Белая ночь|Миллион алых роз|Батарейка|Районы-кварталы|Владивосток 2000|Позови меня с собой|На заре|Музыка нас связала|Медведица|Знаешь ли ты|Прованс|18 мне уже|Всё идёт по плану|Луч солнца золотого|Танцы|Крошка моя|Тополиный пух|Хлопья летят наверх|Группа крови|Звезда по имени Солнце|Чёрный кот|Улыбайся|Часики|Будильник|Нас не догонят|Люби меня, люби|Белые розы|Праздник к нам приходит'.split('|').slice(0,required()).join('\n');recount()}
+function sample(){setType(false);$('songs').value='В лесу родилась ёлочка|Три белых коня|Пять минут|Снег идёт|Кабы не было зимы|Новогодняя|Зима|Расскажи, Снегурочка|Снежинка|Потолок ледяной|Маленькой ёлочке|Звенит январская вьюга|Белая ночь|Миллион алых роз|Батарейка|Районы-кварталы|Владивосток 2000|Позови меня с собой|На заре|Музыка нас связала|Медведица|Знаешь ли ты|Прованс|18 мне уже|Всё идёт по плану|Луч солнца золотого|Танцы|Крошка моя|Тополиный пух|Хлопья летят наверх|Группа крови|Звезда по имени Солнце|Чёрный кот|Улыбайся|Часики|Будильник|Нас не догонят|Люби меня, люби|Белые розы|Праздник к нам приходит'.split('|').slice(0,required()).join('\n');recount()}
 $('sample').onclick=sample;
 function make(demo=false){
  let a=names();if(!a)return;
@@ -633,13 +740,17 @@ function make(demo=false){
  const plan=prizePlan(a);
  if(!validPlan({...plan,names:a,awards:staged()?[]:undefined}))return error('Проверьте участников розыгрыша на шаге «Правила».');
  if(!staged()&&!['pct','floorRound'].every(id=>$(id).value&&$(id).checkValidity()))return error('Проверьте порог (1–99%), раунд (от 7).');
- if(game&&!confirm('Заменить текущую партию? Старые распечатки больше не подойдут.'))return;
  if(demo){sample()}
- const s=songs();if(staged()&&s.length!==required())return error('Для трёх призов нужно ровно '+required()+' разных песен. Для другого списка выберите классику.');
+ const cinema=cinemaOn()?filmList():null;
+ if(cinema?.error)return error(cinema.error);
+ const s=songs();
+ if(cinema&&staged()&&s.length!==required())return error('Нужно ровно '+required()+' пар. Сейчас '+s.length+'.');
+ if(staged()&&s.length!==required())return error('Для трёх призов нужно ровно '+required()+' разных песен. Для другого списка выберите классику.');
  if(s.length<25||s.length>300||list(s.join('\n')).length!==s.length||s.some(v=>!v||v.length>65))return error('Нужно 25–300 разных названий длиной до 65 символов. Проверьте повторы и пустые строки.');
+ if(game&&!confirm('Заменить текущую партию? Старые распечатки больше не подойдут.'))return;
  // Preserve the v3 file header with empty audio for older readers.
  try{
-  game=deal({...plan,names:a,designs:partyDesign(a),id:crypto.getRandomValues(new Uint32Array(2)).join('-'),songs:s,...(staged()?{awards:[],p:1,f:7}:{p,f}),d,dur:15,gap:0,n:5,rule:'line',audio:[]});
+  game=deal({...plan,...(cinema?{films:cinema.films}:{}),names:a,designs:partyDesign(a),id:crypto.getRandomValues(new Uint32Array(2)).join('-'),songs:s,...(staged()?{awards:[],p:1,f:7}:{p,f}),d,dur:15,gap:0,n:5,rule:'line',audio:[]});
   persist();go(3);
  }catch(e){error(e.message)}
 }
@@ -658,20 +769,26 @@ $('saveOrder').onclick=()=>download(new Blob([orderText()],{type:'text/plain;cha
 $('make').onclick=()=>make();$('demo').onclick=()=>make(true);$('again').onclick=()=>make();$('print').onclick=()=>window.print();$('begin').onclick=()=>go(4);
 function showCards(){
  const g=game;$('applyLook').hidden=false;forecast(g);$('paper').replaceChildren();$('choose').replaceChildren();
- $('order').replaceChildren(...g.order.map(s=>el('li',s)));
+ $('order').replaceChildren(...g.order.map(s=>hostLabel(g,s,'li')));
+ $('playlist').querySelector('p').textContent=g.films?'В плеере расставьте песни в этом порядке. Копирование и TXT включают только треки. Ответы видны здесь и на шаге «Игра».':'Составьте плейлист в этом порядке. Нумерация нужна для сверки раундов.';
  $('orderStatus').textContent='';$('orderText').hidden=true;$('playlist').open=false;
- $('info').textContent=g.names.length+' листов A4 · '+g.songs.length+' песен · '+(g.awards?(g.fullGold?'Золото за всю карточку':'Старые правила · золото за 3 линии'):g.p+'%')+' · Партия '+g.id.slice(-5);
+ $('info').textContent=(g.films?'Кинолото · ':'')+g.names.length+' листов A4 · '+g.songs.length+' песен · '+(g.awards?(g.fullGold?'Золото за всю карточку':'Старые правила · золото за 3 линии'):g.p+'%')+' · Партия '+g.id.slice(-5);
  g.names.forEach((name,i)=>{
  const look=designFor(g.designs?.[i],i),style=styles.find(t=>t[0]===look.theme);
  const box=el('article','');box.className='ticket';decorate(box,style);
  box.innerHTML='<div class="banner"><div class="kicker">Музыкальное лото</div><div class="event">Вечеринка: Новогодний холодец 2027</div><h2></h2>'+picture(look.theme)+'</div><p class="ruleLine">Закрой 5 песен '+(g.d===12?'по горизонтали, вертикали или диагонали ':'по горизонтали или вертикали ')+'и крикни «Бинго!»</p><div class="grid"></div><div class="serial"></div><footer></footer>';
  if(g.awards)box.querySelector('.ruleLine').textContent='Бронза · 1 линия     /     Серебро · 2     /     Золото · '+(g.fullGold?'25 из 25':'3 линии')+'  —  '+(g.d===12?'с диагоналями':'без диагоналей');
+ if(g.films){
+  box.querySelector('.kicker').textContent='Кинолото';
+  const rule=box.querySelector('.ruleLine');
+  rule.textContent=rule.textContent.replace('5 песен','5 фильмов')
+ }
  const heading=box.querySelector('h2'),footer=box.querySelector('footer');
  heading.textContent=name;
  if(name.length>9)heading.style.fontSize=name.length>17?'3.5cqw':'4.6cqw';
  box.querySelector('.serial').textContent='Билет № '+String(i+1).padStart(2,'0');
  footer.textContent=look.wish;footer.classList.toggle('extended',look.wish.length>96);
- renderCard(box.querySelector('.grid'),g,g.cards[i].map(k=>g.order[k]),false);
+ renderCard(box.querySelector('.grid'),g,g.cards[i].map(k=>answerFor(g,g.order[k])),false);
  box.querySelectorAll('.cell').forEach(o=>{if(o.textContent.length>42)o.style.fontSize='1.72cqw';else if(o.textContent.length>28)o.style.fontSize='1.94cqw';o.classList.toggle('long',o.textContent.length>28)});
  $('paper').append(box);const b=el('button',name);decorate(b,style);
  b.onclick=()=>{$('preview').replaceChildren(box.cloneNode(true));[...$('choose').children].forEach(c=>c.setAttribute('aria-pressed',String(c===b)))};$('choose').append(b)
@@ -684,10 +801,12 @@ function showGame(){
  $('progress').max=order.length;$('progress').value=pos;
  $('prompt').textContent=finished?'Конец плейлиста':'Включите в плеере · Раунд '+(pos+1);
  $('current').textContent=finished?'Все песни сыграны':order[pos];
+ $('answer').hidden=!game.films||finished;
+ $('answer').textContent=$('answer').hidden?'':'Ответ — '+answerFor(game,order[pos]);
  $('mark').hidden=finished;$('undo').hidden=!pos;
  $('queue').replaceChildren(...order.map((song,i)=>{
   const row=el('li',''),status=el('b','');
-  row.append(el('small',String(i+1).padStart(2,'0')),el('span',song),status);
+  row.append(el('small',String(i+1).padStart(2,'0')),hostLabel(game,song,'span'),status);
   if(i<pos){row.className='played';status.textContent='✓';status.setAttribute('aria-label','Сыграно')}
   if(i===pos){row.setAttribute('aria-current','step');status.textContent='Сейчас'}
   return row
@@ -752,13 +871,13 @@ $('verify').onclick=()=>{
   if(game.fullGold&&need===3){
    const count=game.cards[j].filter(k=>k<game.pos).length;
    $('result').textContent='Прозвучало '+count+' из 25. '+(ok?'Проверьте все 25 отметок на бумаге.':'Для золота нужна вся карточка.')
-  }else $('result').textContent=(ok?'Сверьте с бумагой. ':'')+'Полных линий — '+ls.length+', нужно '+need+'.'+ls.map((l,i)=>'\n\n'+(i+1)+'. '+l.map(k=>game.order[game.cards[j][k]]).join(' • ')).join('');
+  }else $('result').textContent=(ok?'Сверьте с бумагой. ':'')+'Полных линий — '+ls.length+', нужно '+need+'.'+ls.map((l,i)=>'\n\n'+(i+1)+'. '+l.map(k=>answerFor(game,game.order[game.cards[j][k]])).join(' • ')).join('');
   $('grant').hidden=!ok;$('grant').dataset.player=j;
   if(ok)$('grant').textContent='Вручить приз · '+game.names[j];
   return
  }
  const a=game.cards[val('who')],l=lines(5).slice(0,game.d).filter(line=>line.every(i=>a[i]<game.pos));
- $('result').textContent=l.length?'Бинго! Сверьте зачёркнутые песни — '+l.map(line=>line.map(i=>game.order[a[i]]).join(' • ')).join(' / '):'Пока нет полной линии.'
+ $('result').textContent=l.length?'Бинго! Сверьте зачёркнутые клетки — '+l.map(line=>line.map(i=>answerFor(game,game.order[a[i]])).join(' • ')).join(' / '):'Пока нет полной линии.'
 };
 function firstRound(g){return Math.min(...g.cards.map(a=>milestones(a,g.d)[1]))}
 function forecast(g){
@@ -792,6 +911,13 @@ async function unpack(file){
  const N=g.songs.length;
  check(int(N,25,300)&&int(g.names.length,2,12)&&g.cards.length===g.names.length&&int(g.pos,0,N)&&int(g.dur,1,600)&&int(g.gap,0,60)&&int(g.p,1,99)&&int(g.f,7,N));
  for(let arr of [g.songs,g.names])check(arr.every(v=>typeof v==='string'&&v.trim()&&v.length<=65)&&list(arr.join('\n')).length===arr.length);
+ if(g.films!==undefined){
+  check(Array.isArray(g.films)&&g.films.length===N);
+  for(const values of [g.films,g.songs]){
+   check(values.every(v=>typeof v==='string'&&v===norm(v)&&v.length>0&&v.length<=65&&!v.includes('|')));
+   check(new Set(values.map(v=>v.toLocaleLowerCase('ru').replaceAll('ё','е'))).size===N)
+  }
+ }
  check(g.order.length===N&&hostOrder(g).every((s,i)=>s===g.order[i]));
  check(g.cards.every(c=>Array.isArray(c)&&c.length===25&&new Set(c).size===25&&c.every(k=>int(k,0,N-1))));
  const round=firstRound(g);check(round>=bounds(N,g.p,g.f).min&&g.cards.filter(c=>milestones(c,g.d)[1]===round).length===1);
@@ -824,7 +950,10 @@ $('export').onclick=()=>{
 $('openProject').onclick=()=>$('restoreProject').click();
 function applyGame(g){
  remember(g);$('scenario').value=g.awards?(g.names.length===4?'four':'trio'):'classic';
- $('num').value=g.names.length;people(g.names,g.designs);rosterMenu();refreshScenario();$('songs').value=g.songs.join('\n');
+ $('num').value=g.names.length;people(g.names,g.designs);rosterMenu();refreshScenario();
+ if(g.films)$('pairs').value=g.songs.map((t,i)=>g.films[i]+' | '+t).join('\n');
+ else $('songs').value=g.songs.join('\n');
+ setType(!!g.films);
  for(let [id,v] of Object.entries({diag:g.d,pct:g.awards?80:g.p,floorRound:g.f}))$(id).value=v;
 }
 $('restoreProject').onchange=async e=>{
