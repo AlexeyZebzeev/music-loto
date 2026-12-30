@@ -94,6 +94,13 @@ body.live main{padding:6px 9px 26px}body.live #tools:before{font-size:16px}body.
 }
 #stage{color:#ffdc91;font-size:19px;margin-bottom:8px}#stage:not([hidden]){display:block}
 #result{white-space:pre-line;overflow-wrap:anywhere}#winners p{margin:8px 0;overflow-wrap:anywhere}
+#schedule{white-space:pre-line;font-weight:650}#pickPanel{margin:18px 0}
+#exclusions{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+#exclusions label{display:flex;align-items:center;margin:0;padding:9px 12px;border:1px solid var(--line);border-radius:14px;gap:8px;overflow-wrap:anywhere;max-width:100%}
+#exclusions input{width:20px;height:20px;min-height:0;margin:0;accent-color:var(--green)}
+#exclusions label:has(:checked){background:var(--mint)}#pickPanel,#switchGuest{overflow-wrap:anywhere}
+#choices select,#switchGuest select{width:100%;margin-bottom:10px}
+#pickPanel summary{font-weight:bold;font-size:18px}
 </style></head>
 <body><main>
 <header><div class="kicker">Музыкальное лото</div><h1>Вечеринка: Новогодний холодец 2027</h1><p>25 песен на карточке · Отмечайте песни на бумаге</p></header>
@@ -101,14 +108,28 @@ body.live main{padding:6px 9px 26px}body.live #tools:before{font-size:16px}body.
 <section id="setup">
 <div class="panel"><div class="card-head"><h2>Кто играет?</h2><span class="chip">Шаг 1 из 5</span></div>
 <label for="num">Количество игроков</label><select id="num" style="max-width:170px"></select>
-<p class="muted">У каждого гостя своя иллюстрация и цвет. Раскройте «Поздравление», чтобы изменить текст внизу билета.</p><div id="people"></div><button hidden class="secondary" id="applyLook">Применить оформление без смены песен</button><p class="muted" style="margin-top:16px">Имена попадут на карточки. Ведущего в список добавлять не нужно.</p>
+<p class="muted">У каждого гостя своя иллюстрация и цвет. Раскройте «Поздравление», чтобы изменить текст внизу билета.</p><div class="hint" id="switchGuest" hidden><strong>Кто играет сегодня?</strong>
+<p>Можно взять другого гостя из прежнего состава вместе с его рисунком и поздравлением.</p>
+<label>Кого заменить<select id="seat"></select></label><label>Кто играет вместо него<select id="reserve"></select></label><button class="secondary" id="swap">Заменить гостя</button></div><div id="people"></div><button hidden class="secondary" id="applyLook">Применить оформление без смены песен</button><p class="muted" style="margin-top:16px">Имена попадут на карточки. Ведущего в список добавлять не нужно.</p>
 <div class="actions"><button data-step="1">К правилам →</button><button class="secondary" id="demo">Посмотреть пример на 40 песнях</button></div></div></section>
 <section hidden id="rules" class="panel"><h2>Когда кричать «Бинго!»?</h2><p>Зачеркните пять песен в одну линию. Центральная клетка тоже играет.</p>
 <label for="scenario">Сценарий</label>
-<select id="scenario"><option value="trio">Три приза · 6 игроков, 40 песен</option><option value="classic">Классика · одна линия</option></select>
+<select id="scenario"><option value="trio">Три приза · 6 игроков, 40 песен</option><option value="four">Три приза · 4 игрока, 35 песен</option><option value="classic">Классика · одна линия</option></select>
 <div id="guide" class="hint"><strong>Одна карточка на все три этапа</strong>
-<p>🥉 Бронза · 1 линия · раунды 17–20<br>🥈 Серебро · 2 линии · раунды 26–29<br>🥇 Золото · 3 линии · раунды 34–35</p>
-Отметки сохраняются, линии могут пересекаться. Каждый получает максимум один приз. Сроки рассчитаны на точные ответы. Если никто не объявил бинго, продолжайте текущий этап.</div>
+<p id="why"></p><p id="schedule"></p>Отметки сохраняются, линии могут пересекаться. Каждый получает максимум один приз. Сроки рассчитаны на точные ответы. Если никто не объявил бинго, продолжайте текущий этап.</div>
+<p id="mismatch" role="status"></p>
+<div id="pickPanel">
+<details id="prizeOptions"><summary>Кто может выиграть?</summary>
+<p>Можно играть с карточкой без права на приз. Отметьте ниже тех, кто играет вне зачёта, например ведущего.</p>
+<strong>Вне зачёта</strong><div id="exclusions"></div>
+<p id="pickNote" class="muted"></p>
+<strong>Назначить победителей</strong>
+<p class="muted">Укажите имена только для нужных мест. Расклад даст выбранным игрокам первую возможность выиграть при точных отметках. Если кто-то пропустит песню, приз сможет взять другой участник зачёта. Назначения сохраняются в файле ведущего и не печатаются.</p>
+<div id="choices"></div>
+<button type="button" class="secondary" id="resetPlan">Вернуть всех в случайный розыгрыш</button>
+</details>
+<p class="muted"><span id="pickSummary"></span> <span id="manual"></span></p>
+</div>
 <div><label for="diag">Победная линия</label><select id="diag"><option value="12">Ряд, столбец или диагональ</option><option value="10">Ряд или столбец</option></select></div>
 <div id="classic" hidden><div><label for="pct">Минимальная доля плейлиста, %</label><input id="pct" type="number" min="1" max="99" value="80" aria-describedby="pctTip"><p class="muted" id="pctTip">Чем выше процент, тем позже возможна победа. Номер песни округляем вверх.</p></div>
 <label for="floorRound">Минимальный раунд победы</label><input id="floorRound" type="number" min="7" value="7" aria-describedby="roundTip">
@@ -177,7 +198,7 @@ function deal(g){
  const r=rng(hash(g.id+'cards')),order=hostOrder(g),N=order.length;
  const {min,top,max}=bounds(N,g.p,g.f);
  if(min>max||N<25)throw Error('Недостаточно песен для этих условий.');
- const t=min+Math.floor(r()*(top-min+1)),winner=Math.floor(r()*g.names.length);
+ const t=min+Math.floor(r()*(top-min+1)),winner=chooseRoles(g,r)[0];
  const L=lines(5).slice(0,g.d),usage=range(N).map(()=>0),cards=[];
  // Divide early rounds into evenly spaced groups. The last five cells form
  // a permutation meeting all rows, columns and both diagonals.
@@ -253,7 +274,7 @@ function distinctCells(cards){
 function finale(g){
  if(bounds(40,g.p,g.f).min>35)throw Error('Для 40 песен максимальный порог — 35-й раунд.');
  const r=rng(hash(g.id+'finale')),order=hostOrder(g),used=range(40).map(()=>0),cards=[];
- const win=Math.floor(r()*g.names.length),ranks=shuffle(range(g.names.length),r);
+ const win=chooseRoles(g,r)[0],ranks=shuffle(range(g.names.length),r);
  const plans=ranks.length===6?sixSchedules(r,ranks,win):null;
  if(ranks.length===6&&!plans)throw Error('Не удалось подобрать разные наборы. Повторите генерацию.');
  function diagonal(){let v;do{v=shuffle(range(5),r)}while(!v.some((a,i)=>a===i)||!v.some((a,i)=>a+i===4));return v.map((a,i)=>5*i+a)}
@@ -308,10 +329,58 @@ function targets(g){
  const L=lines(5).slice(0,g.d),times=g.cards.map(c=>finishes(c,L));
  return windows.map((_,k)=>Math.min(...times.map(t=>t[k])))
 }
+function chooseRoles(g,r){
+ const fixed=g.picks||[],free=shuffle(range(g.names.length).filter(j=>!fixed.includes(j)&&!g.out?.includes(j)),r);
+ const roles=range(g.awards?3:1).map(i=>fixed[i]??free.pop());
+ return roles.concat(shuffle(range(g.names.length).filter(j=>!roles.includes(j)),r))
+}
+// Each block has eight marks. Each player skips one song, never two blocks in a row without a mark.
+function fourSchedules(r){
+ const plans=range(4).map(()=>[]);
+ for(let start=0;start<30;start+=3){
+  const skip=shuffle([0,1,2,Math.floor(r()*3)],r);
+  skip.forEach((v,j)=>{for(let k=0;k<3;k++)if(k!==v)plans[j].push(start+k)})
+ }
+ return plans.map(p=>p.concat([30,31,32,33,34]))
+}
+function closeTo(c,L,round,k){
+ const missing=new Map();let full=0;
+ for(const line of L){
+  const left=line.filter(i=>c[i]>=round);
+  if(!left.length)full++;
+  if(left.length===1)missing.set(left[0],(missing.get(left[0])||0)+1)
+ }
+ return full<k&&full+Math.max(0,...missing.values())>=k
+}
+function quartet(g,r,roles,order,L){
+ for(let attempt=0;attempt<30;attempt++){
+  const plan=fourSchedules(r),cards=[],occupied=range(25).map(()=>new Set());
+  const due=[[15,17],[23,25],[30,31]].map(([lo,hi],i)=>shuffle(plan[roles[i]].map(x=>x+1).filter(t=>t>=lo&&t<=hi),r)[0]);
+  // At 32 only three empty cells remain. At least four lines must already be complete.
+  if(attempt>3)due[2]=30;
+  if(!plan[roles[2]].includes(due[2]-1))continue;
+  for(const role of [3,2,1,0]){
+   const j=roles[role];let found=false;
+   for(let tries=0;tries<3500;tries++){
+    const c=shuffle(plan[j],r);
+    if(c.some((v,i)=>occupied[i].has(v)))continue;
+    const t=finishes(c,L);
+    if(!due.every((v,k)=>role===k?t[k]===v:t[k]>v))continue;
+    if(role<3&&t[role+1]===due[role])continue;
+    if(role>0&&!closeTo(c,L,due[role-1]-1,role))continue;
+    cards[j]=c;c.forEach((v,i)=>occupied[i].add(v));found=true;break
+   }
+   if(!found)break
+  }
+  if(cards.filter(Boolean).length===4)return {...g,order,cards,pos:0,awards:[]}
+ }
+ throw Error('Не удалось разнести этапы. Создайте расклад ещё раз.')
+}
 function trio(g){
  const r=rng(hash(g.id+'trio')),order=hostOrder(g),L=lines(5).slice(0,g.d);
  // Choose roles before constructing the grids, independently of seating order.
- const roles=shuffle(range(6),r);
+ const roles=chooseRoles(g,r);
+ if(g.names.length===4)return quartet(g,r,roles,order,L);
  for(let attempt=0;attempt<24;attempt++){
   const plan=sixSchedules(r,shuffle(range(6),r),roles[2]);
   if(!plan)continue;
@@ -347,7 +416,7 @@ function go(i){$('receipt').classList.remove('notice');
  if(i===1&&!names())return;
  error('');page=i;document.body.classList.toggle('live',i===4);$('export').disabled=!game;
  steps.forEach((s,j)=>{$(s).hidden=i!==j;let b=$('nav').children[j];b.className=i===j?'active':'';b.disabled=j>2&&!game});
- if(i===1||i===2)recount();
+ if(i===1||i===2){refreshScenario();recount()}
  $('receipt').textContent=game?'Сохранение относится к уже созданной партии.':'Карточки, порядок песен и прогресс в одном файле';
  if(i===3)showCards();
  if(i===4){$('private').open=false;showGame()}
@@ -469,7 +538,25 @@ function people(arr,designs){
 }
 $('num').value=game?.names.length||preset?.length||6;
 people(game?.names||preset?.map(t=>t.name),game?.designs||preset);
-$('num').onchange=()=>{people();$('scenario').value=val('num')===6?'trio':'classic';recount()};
+let roster=[];
+function cacheGuests(){
+ const now=entries();
+ roster=now.concat(roster.filter(p=>!now.some(q=>q.name===p.name))).filter(p=>p.name).slice(0,12)
+}
+function rosterMenu(){
+ const current=entries(),others=roster.filter(p=>!current.some(c=>c.name===p.name));
+ $('switchGuest').hidden=!others.length;
+ for(const [id,items] of [['seat',current],['reserve',others]])$(id).replaceChildren(...items.map((p,i)=>new Option(p.name,i)));
+ $('swap').onclick=()=>{
+  const a=entries(),incoming=others[val('reserve')];if(!incoming||a.some(p=>p.name===incoming.name))return;
+  cacheGuests();a[val('seat')]=incoming;people(a.map(p=>p.name),a);rosterMenu();refreshScenario()
+ }
+}
+$('num').onchange=()=>{
+ cacheGuests();const a=roster.slice(0,val('num'));
+ people(a.map(p=>p.name),a);rosterMenu();
+ $('scenario').value=val('num')===4?'four':val('num')===6?'trio':'classic';refreshScenario();recount()
+};
 $('applyLook').onclick=()=>{
  const a=names();if(!a)return;
  if(a.length!==game.names.length||!a.every(n=>game.names.includes(n)))return error('Для старого расклада нужны те же имена. Если изменился состав, создайте новый расклад.');
@@ -486,13 +573,62 @@ function impact(N){
  if(N===40)return text+'Общий порог — '+min+'. Для этого плейлиста финал закреплён за 35-м раундом.';
  return text+'До раунда '+min+' бинго невозможно. При верных отметках первая победа '+(min===top?'в раунде '+min:'в одном из раундов '+min+'–'+top)+'.'
 }
-const staged=()=>$('scenario').value==='trio';
-$('scenario').onchange=recount;
-function recount(){
+const staged=()=>$('scenario').value!=='classic';
+const small=()=>$('scenario').value==='four';
+const required=()=>small()?35:40;
+const expected=()=>small()?4:6;
+let draft={out:[],picks:[]};
+function prizeControls(){
+ const a=entries().map(v=>v.name),limit=staged()?3:1;
+ draft.out=draft.out.filter(n=>a.includes(n)).slice(0,a.length-limit);
+ draft.picks=range(limit).map(i=>a.includes(draft.picks[i])&&!draft.out.includes(draft.picks[i])?draft.picks[i]:null);
+ $('exclusions').replaceChildren();$('choices').replaceChildren();
+ a.forEach(n=>{
+  const label=el('label',''),input=document.createElement('input');
+  input.type='checkbox';input.checked=draft.out.includes(n);input.disabled=!input.checked&&a.length-draft.out.length<=limit;
+  input.onchange=()=>{draft.out=input.checked?[...draft.out,n]:draft.out.filter(v=>v!==n);prizeControls()};
+  label.append(input,document.createTextNode(n));$('exclusions').append(label)
+ });
+ draft.picks.forEach((v,i)=>{
+  const label=el('label',staged()?medals[i]:'Победитель'),s=document.createElement('select');
+  s.add(new Option('Случайно',''));
+  a.forEach((n,j)=>{if(!draft.out.includes(n)&&(v===n||!draft.picks.includes(n)))s.add(new Option(n,j))});
+  s.value=v===null?'':String(a.indexOf(v));
+  s.onchange=()=>{draft.picks[i]=s.value===''?null:a[+s.value];prizeControls()};
+  label.append(s);$('choices').append(label)
+ });
+ $('pickSummary').textContent=draft.out.length?'Вне зачёта — '+draft.out.join(', ')+'. В розыгрыше участвуют '+(a.length-draft.out.length)+'.':'Все участвуют в розыгрыше.';
+ $('pickNote').textContent=staged()&&a.length-draft.out.length===3?'На три приза осталось три человека. При точных отметках разыгрывается только порядок наград.':'';
+ $('manual').textContent=draft.picks.some(Boolean)?'Есть назначенные места.':'Свободные места распределяются случайно.'
+}
+function remember(g){
+ draft={out:(g?.out||[]).map(i=>g.names[i]),picks:(g?.picks||[]).map(i=>i==null?null:g.names[i])};
+}
+function prizePlan(a){
+ const out=draft.out.map(n=>a.indexOf(n)).filter(j=>j>=0);
+ const picks=range(staged()?3:1).map(i=>a.includes(draft.picks[i])?a.indexOf(draft.picks[i]):null);
+ return {out,picks}
+}
+function validPlan(g){
+ const out=g.out??[],picks=g.picks??[],n=g.names.length,count=g.awards?3:1;
+ if(!Array.isArray(out)||!Array.isArray(picks)||out.length>n-count||picks.length>count)return false;
+ const ids=out.concat(picks.filter(x=>x!==null));
+ return ids.every(j=>Number.isInteger(j)&&j>=0&&j<n)&&new Set(ids).size===ids.length
+}
+function refreshScenario(){
  $('classic').hidden=staged();$('guide').hidden=!staged();
- $('music').querySelector('p').textContent=staged()?'Для трёх призов нужны 6 гостей и ровно 40 разных песен.':'Вставьте от 25 до 300 названий. Сайт перемешает их и подготовит карточки.';
+ $('schedule').textContent=small()?'🥉 1 линия · 15–17-я песня\n🥈 2 линии · 23–25-я песня\n🥇 3 линии · 30–31-я песня':'🥉 1 линия · 17–20-я песня\n🥈 2 линии · 26–29-я песня\n🥇 3 линии · 34–35-я песня';
+ $('why').textContent=small()?'Для четверых · 35 песен. На поле 5×5 у каждого 25 названий. Из каждых трёх песен до 30-й две есть на вашей карточке. Последние пять есть у всех и дают шанс наверстать пропущенное.':'Для шестерых · 40 песен. На поле 5×5 у каждого 25 названий. Каждую из первых 35 песен отмечают трое или четверо. Последние пять есть у всех.';
+ $('demo').textContent='Посмотреть пример на '+required()+' песнях';
+ $('music').querySelector('p').textContent=staged()?'Для этого сценария нужно ровно '+required()+' разных песен.':'Вставьте от 25 до 300 названий. Сайт перемешает их и подготовит карточки.';
+ $('pickPanel').hidden=staged()&&val('num')!==expected();
+ $('mismatch').textContent=$('pickPanel').hidden?'На шаге «Гости» выберите '+expected()+' игроков или смените сценарий.':'';
+ if(!$('pickPanel').hidden)prizeControls()
+}
+$('scenario').onchange=()=>{refreshScenario();recount()};
+function recount(){
  if(staged()){
-  $('count').textContent=val('num')!==6?'Для трёх призов выберите 6 гостей или переключитесь на классику.':songs().length+' из 40 песен · Три приза';
+  $('count').textContent=val('num')!==expected()?'Для выбранного сценария нужно '+expected()+' игроков.':songs().length+' из '+required()+' песен · Три приза';
   return
  }
  const n=songs().length,example=n<25||n>300;
@@ -501,20 +637,22 @@ function recount(){
 }
 $('pct').oninput=$('floorRound').oninput=recount;
 $('songs').oninput=recount;
-function sample(){$('songs').value='В лесу родилась ёлочка|Три белых коня|Пять минут|Снег идёт|Кабы не было зимы|Новогодняя|Зима|Расскажи, Снегурочка|Снежинка|Потолок ледяной|Маленькой ёлочке|Звенит январская вьюга|Белая ночь|Миллион алых роз|Батарейка|Районы-кварталы|Владивосток 2000|Позови меня с собой|На заре|Музыка нас связала|Медведица|Знаешь ли ты|Прованс|18 мне уже|Всё идёт по плану|Луч солнца золотого|Танцы|Крошка моя|Тополиный пух|Хлопья летят наверх|Группа крови|Звезда по имени Солнце|Чёрный кот|Улыбайся|Часики|Будильник|Нас не догонят|Люби меня, люби|Белые розы|Праздник к нам приходит'.split('|').join('\n');recount()}
+function sample(){$('songs').value='В лесу родилась ёлочка|Три белых коня|Пять минут|Снег идёт|Кабы не было зимы|Новогодняя|Зима|Расскажи, Снегурочка|Снежинка|Потолок ледяной|Маленькой ёлочке|Звенит январская вьюга|Белая ночь|Миллион алых роз|Батарейка|Районы-кварталы|Владивосток 2000|Позови меня с собой|На заре|Музыка нас связала|Медведица|Знаешь ли ты|Прованс|18 мне уже|Всё идёт по плану|Луч солнца золотого|Танцы|Крошка моя|Тополиный пух|Хлопья летят наверх|Группа крови|Звезда по имени Солнце|Чёрный кот|Улыбайся|Часики|Будильник|Нас не догонят|Люби меня, люби|Белые розы|Праздник к нам приходит'.split('|').slice(0,required()).join('\n');recount()}
 $('sample').onclick=sample;
 function make(demo=false){
  let a=names();if(!a)return;
  const p=val('pct'),f=val('floorRound'),d=val('diag');
- if(staged()&&a.length!==6)return error('Для трёх призов нужно 6 гостей. Для другого состава выберите классику в правилах.');
+ if(staged()&&a.length!==expected())return error('Для этого сценария нужно '+expected()+' игроков. Измените состав или выберите другой сценарий в правилах.');
+ const plan=prizePlan(a);
+ if(!validPlan({...plan,names:a,awards:staged()?[]:undefined}))return error('Проверьте участников розыгрыша на шаге «Правила».');
  if(!staged()&&!['pct','floorRound'].every(id=>$(id).value&&$(id).checkValidity()))return error('Проверьте порог (1–99%), раунд (от 7).');
  if(game&&!confirm('Заменить текущую партию? Старые распечатки больше не подойдут.'))return;
  if(demo){sample()}
- const s=songs();if(staged()&&s.length!==40)return error('Для трёх призов нужно ровно 40 разных песен. Для другого списка выберите классику.');
+ const s=songs();if(staged()&&s.length!==required())return error('Для трёх призов нужно ровно '+required()+' разных песен. Для другого списка выберите классику.');
  if(s.length<25||s.length>300||list(s.join('\n')).length!==s.length||s.some(v=>!v||v.length>65))return error('Нужно 25–300 разных названий длиной до 65 символов. Проверьте повторы и пустые строки.');
  // Preserve the v3 file header with empty audio for older readers.
  try{
-  game=deal({names:a,designs:partyDesign(a),id:crypto.getRandomValues(new Uint32Array(2)).join('-'),songs:s,...(staged()?{awards:[],p:1,f:7}:{p,f}),d,dur:15,gap:0,n:5,rule:'line',audio:[]});
+  game=deal({...plan,names:a,designs:partyDesign(a),id:crypto.getRandomValues(new Uint32Array(2)).join('-'),songs:s,...(staged()?{awards:[],p:1,f:7}:{p,f}),d,dur:15,gap:0,n:5,rule:'line',audio:[]});
   persist();go(3);
  }catch(e){error(e.message)}
 }
@@ -576,18 +714,20 @@ function completed(g,j,n=g.pos){
  return lines(5).slice(0,g.d).filter(l=>l.every(i=>g.cards[j][i]<n))
 }
 function eligible(g,j){
- return g.awards.length<3&&!g.awards.some(a=>a.j===j)&&completed(g,j).length>g.awards.length
+ return !g.out?.includes(j)&&g.awards.length<3&&!g.awards.some(a=>a.j===j)&&completed(g,j).length>g.awards.length
 }
 function showStage(){
  const a=game.awards,k=a?.length,done=k===3;
  $('stage').hidden=!a;$('board').hidden=!k;$('grant').hidden=true;
  $('bingo').hidden=$('private').hidden=done;
  $('verify').textContent=a?'Проверить линии':'Проверить линию';
+ for(const j of game.out||[]){const o=$('who').options[j];o.disabled=true;o.textContent+=' · вне зачёта'}
+ $('who').selectedIndex=game.names.findIndex((_,j)=>!game.out?.includes(j)&&!a?.some(v=>v.j===j));
  if(!a)return;
  $('stage').textContent=done?'Все три приза вручены':medals[k]+' · '+['1 линия','2 линии','3 линии'][k];
  $('winners').replaceChildren(...a.map(({j,pos},i)=>el('p',medals[i]+' · '+game.names[j]+' · раунд '+pos)));
  for(let {j} of a)$('who').options[j].disabled=true;
- $('who').selectedIndex=game.names.findIndex((_,j)=>!a.some(v=>v.j===j))
+
 }
 $('revoke').onclick=()=>{
  if(game.awards?.length&&confirm('Отменить последний приз? Отметки песен сохранятся.')){
@@ -616,6 +756,7 @@ $('undo').onclick=()=>advance(-1);
 $('bingo').onclick=()=>{$('private').open=true;$('who').focus()};
 $('who').onchange=()=>{$('grant').hidden=true;$('result').textContent=''};
 $('verify').onclick=()=>{
+ if(game.out?.includes(val('who'))){$('grant').hidden=true;$('result').textContent='Этот игрок вне зачёта.';return}
  if(game.awards){
   const j=val('who'),ls=completed(game,j),need=game.awards.length+1,ok=eligible(game,j);
   $('result').textContent=(ok?'Сверьте с бумагой. ':'')+'Полных линий — '+ls.length+', нужно '+need+'.'+ls.map((l,i)=>'\n\n'+(i+1)+'. '+l.map(k=>game.order[game.cards[j][k]]).join(' • ')).join('');
@@ -633,6 +774,7 @@ function forecast(g){
  const low=Math.min(...common),high=Math.max(...common);
  $('spread').textContent=(distinctCells(g.cards)?'Общие песни у всех стоят в разных клетках. ':'')+
  (low===25?'Набор одинаковый, так как в списке 25 песен. Добавьте больше песен для разных наборов.':'У двух игроков совпадает '+(low===high?low:'от '+low+' до '+high)+' песен из 25.')+
+ (g.awards&&g.cards.length===4?' Из первых 30 песен десять есть у двоих и двадцать у троих. Последние пять есть у всех.':'')+
  (counts.length===40&&g.cards.length===6&&counts.slice(0,35).every(v=>v===3||v===4)?' Каждая из первых 35 песен есть у 3 или 4 игроков. Последние пять есть у всех, чтобы до финала у каждого оставались незакрытые клетки.':'');
  const first=firstRound(g),near=g.cards.map(a=>milestones(a,g.d)[0]);
  const checkpoints=g.awards?[5,10,15,20,25,30]:g.songs.length===40?[5,15,25,30,31,34]:[...new Set([.2,.5,.75,.9,1].map(f=>Math.floor((first-1)*f)))];
@@ -660,11 +802,12 @@ async function unpack(file){
  check(g.order.length===N&&hostOrder(g).every((s,i)=>s===g.order[i]));
  check(g.cards.every(c=>Array.isArray(c)&&c.length===25&&new Set(c).size===25&&c.every(k=>int(k,0,N-1))));
  const round=firstRound(g);check(round>=bounds(N,g.p,g.f).min&&g.cards.filter(c=>milestones(c,g.d)[1]===round).length===1);
+ check(validPlan(g));
  if(g.awards!==undefined){
-  check(N===40&&g.names.length===6&&Array.isArray(g.awards)&&g.awards.length<=3);
+  check(((N===40&&g.names.length===6)||(N===35&&g.names.length===4))&&Array.isArray(g.awards)&&g.awards.length<=3);
   const seen=new Set();let prev=0;
   for(const a of g.awards){
-   check(a&&int(a.j,0,5)&&!seen.has(a.j)&&int(a.pos,prev,g.pos)&&completed(g,a.j,a.pos).length>seen.size);
+   check(a&&int(a.j,0,5)&&!seen.has(a.j)&&!g.out?.includes(a.j)&&int(a.pos,prev,g.pos)&&completed(g,a.j,a.pos).length>seen.size);
    seen.add(a.j);prev=a.pos
   }
  }
@@ -686,8 +829,8 @@ $('export').onclick=()=>{
 };
 $('openProject').onclick=()=>$('restoreProject').click();
 function applyGame(g){
- $('scenario').value=g.awards?'trio':'classic';
- $('num').value=g.names.length;people(g.names,g.designs);$('songs').value=g.songs.join('\n');
+ remember(g);$('scenario').value=g.awards?(g.names.length===4?'four':'trio'):'classic';
+ $('num').value=g.names.length;people(g.names,g.designs);rosterMenu();refreshScenario();$('songs').value=g.songs.join('\n');
  for(let [id,v] of Object.entries({diag:g.d,pct:g.awards?80:g.p,floorRound:g.f}))$(id).value=v;
 }
 $('restoreProject').onchange=async e=>{
@@ -696,6 +839,9 @@ $('restoreProject').onchange=async e=>{
  game=g;applyGame(game);persist();go(g.pos?4:3);$('receipt').textContent='Открыта партия № '+game.id.slice(-5)+' · Сыграно '+game.pos;
  }catch{$('receipt').classList.add('notice');$('receipt').textContent='Не удалось прочитать файл .loto. Проверьте версию и целостность файла.'}
 };
-if(game)applyGame(game);recount();
+$('resetPlan').onclick=()=>{remember(null);prizeControls()};
+roster=preset||[];
+if(game)applyGame(game);else refreshScenario();
+recount();
 go(game?game.pos?4:3:0);
 </script></body></html>
