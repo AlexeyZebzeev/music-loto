@@ -20,6 +20,13 @@
   })();
   return api;
  }
+ if(!remoteView){
+  const cards=document.createElement('script');cards.src='./digital.js';
+  cards.onload=()=>window.installCards({connect,hex});
+  cards.onerror=()=>{if(guestView)$('linkState').textContent='Карточка не загрузилась. Обновите страницу.'};
+  document.head.append(cards);
+  if(guestView)return;
+ }
  const fail=e=>{console.warn('Синхронизация',e.code||e.name);say('Нет доступа к сессии. Проверь интернет и создай новое подключение на компьютере.')};
  if(remoteView){
   const button=$('mark');
@@ -121,7 +128,7 @@
      say('Телефон привязан · Партия № '+game.id.slice(-5)+' · Сыграно '+game.pos+' из '+game.order.length);
     }
     if(v.mark && v.mark===s.turn){
-     if($('play').hidden||$('private').open||game.pos>=game.order.length)window.pushRound();
+     if(window.hasClaims?.()||$('play').hidden||$('private').open||game.pos>=game.order.length)window.pushRound();
      else advance(1);
     }
    },e=>{if(session===s){close('');fail(e)}}));

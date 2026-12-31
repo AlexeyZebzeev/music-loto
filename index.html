@@ -108,6 +108,26 @@ body.live main{padding:6px 9px 26px}body.live #tools:before{font-size:16px}body.
 #answer{margin:0 0 15px;border-left:3px solid #e6bb65;padding:6px 12px;font-size:18px;overflow-wrap:anywhere}
 #queue .filmAnswer,#order .filmAnswer{display:block;color:#47675e;font-size:14px;font-weight:500;margin-top:4px}
 #queue li{grid-template-columns:3ch minmax(0,1fr) auto}
+#guests{padding:16px;background:#fffdf7;border:1px solid #dcd7c9;border-radius:20px;margin:12px 0}
+#guests canvas{display:block;width:min(270px,100%);margin:10px auto}
+#guests button{margin:4px}#guests input{width:100%}
+#requests>div{padding:12px;background:#fff0cd;border-radius:12px;margin:8px 0;overflow-wrap:anywhere}
+body.guest main,body.guest #paper,.remote #guests{display:none!important}
+#ticket{max-width:570px;margin:auto;padding:10px 8px 22px;--accent:#155147;--tint:#e1eee9;color:#203b34}
+#ticket p{font-size:14px;line-height:1.35;margin:9px 0;text-align:center}
+#ticket .crest{background:var(--accent);border-radius:20px;display:flex;align-items:center;justify-content:space-between;color:white;padding:8px 8px 8px 17px}
+#ticket .crest svg{width:35%;max-height:102px;flex-shrink:0}
+#ticket .crest strong{font-size:clamp(23px,6vw,32px);line-height:1.15;display:block;overflow-wrap:anywhere}
+#ticket .crest small{font-weight:700;color:#fff0c1;letter-spacing:1.4px;font-size:11px}
+#ticket .crest span{font-size:12px;display:block;margin-top:3px}
+#tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;grid-auto-rows:minmax(clamp(62px,18vw,91px),auto)}
+#tiles button{margin:0;white-space:normal;overflow-wrap:anywhere;hyphens:auto;padding:9px 2px;background:#fffefa;color:#202e2c;border:1px solid color-mix(in srgb,var(--accent) 23%,white);font:650 clamp(11px,3vw,15px)/1.13 system-ui;position:relative;min-width:0;border-radius:10px;touch-action:manipulation;box-shadow:0 2px 0 #0001}
+#tiles [aria-pressed=true]{color:white;background:var(--accent)}
+#tiles [aria-pressed=true]:after{content:'✓';position:absolute;right:3px;top:0;font-size:12px;color:#ffdf89}
+#ticket .call,#seats button{background:var(--accent);color:white;display:block;width:100%;margin:7px 0;border-radius:14px;font-size:18px}
+#ticket .call:disabled{opacity:.62}
+#ticket .score{display:flex;justify-content:space-between;font-size:13px;font-weight:700;padding:10px 3px;color:var(--accent)}
+#ticket .wish{background:var(--tint);padding:12px;border-radius:12px;overflow-wrap:anywhere}
 </style><style>
 #pairing{background:#edf6f1;border-radius:16px;padding:14px;margin:0 0 16px;color:#183b34}
 #pairing p,#remoteBar p{font-size:14px;margin:6px 0;line-height:1.4}
@@ -121,8 +141,28 @@ body.live main{padding:6px 9px 26px}body.live #tools:before{font-size:16px}body.
 #remoteBar strong{color:var(--green)}
 .remote header,.remote #tools,.remote #nav,.remote #private,.remote #bingo,.remote #revoke,.remote #undo,.remote .hostBar details,.remote #cards .actions,.remote #cards .muted,.remote #cards #audit,.remote #spread,.remote #applyLook{display:none!important}
 #pairing [hidden],#pairing[hidden],#remoteBar[hidden]{display:none!important}
+#guests{padding:16px;background:#fffdf7;border:1px solid #dcd7c9;border-radius:20px;margin:12px 0}
+#guests canvas{display:block;width:min(270px,100%);margin:10px auto}
+#guests button{margin:4px}#guests input{width:100%}
+#requests>div{padding:12px;background:#fff0cd;border-radius:12px;margin:8px 0;overflow-wrap:anywhere}
+body.guest main,body.guest #paper,.remote #guests{display:none!important}
+#ticket{max-width:570px;margin:auto;padding:10px 8px 22px;--accent:#155147;--tint:#e1eee9;color:#203b34}
+#ticket p{font-size:14px;line-height:1.35;margin:9px 0;text-align:center}
+#ticket .crest{background:var(--accent);border-radius:20px;display:flex;align-items:center;justify-content:space-between;color:white;padding:8px 8px 8px 17px}
+#ticket .crest svg{width:35%;max-height:102px;flex-shrink:0}
+#ticket .crest strong{font-size:clamp(23px,6vw,32px);line-height:1.15;display:block;overflow-wrap:anywhere}
+#ticket .crest small{font-weight:700;color:#fff0c1;letter-spacing:1.4px;font-size:11px}
+#ticket .crest span{font-size:12px;display:block;margin-top:3px}
+#tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;grid-auto-rows:minmax(clamp(62px,18vw,91px),auto)}
+#tiles button{margin:0;white-space:normal;overflow-wrap:anywhere;hyphens:auto;padding:9px 2px;background:#fffefa;color:#202e2c;border:1px solid color-mix(in srgb,var(--accent) 23%,white);font:650 clamp(11px,3vw,15px)/1.13 system-ui;position:relative;min-width:0;border-radius:10px;touch-action:manipulation;box-shadow:0 2px 0 #0001}
+#tiles [aria-pressed=true]{color:white;background:var(--accent)}
+#tiles [aria-pressed=true]:after{content:'✓';position:absolute;right:3px;top:0;font-size:12px;color:#ffdf89}
+#ticket .call,#seats button{background:var(--accent);color:white;display:block;width:100%;margin:7px 0;border-radius:14px;font-size:18px}
+#ticket .call:disabled{opacity:.62}
+#ticket .score{display:flex;justify-content:space-between;font-size:13px;font-weight:700;padding:10px 3px;color:var(--accent)}
+#ticket .wish{background:var(--tint);padding:12px;border-radius:12px;overflow-wrap:anywhere}
 </style></head>
-<body><main>
+<body><article id="ticket" hidden><div id="player"></div><p role="status" id="linkState">Подключение к игре…</p></article><main>
 <header><div class="kicker">Музыкальное лото</div><h1>Вечеринка: Новогодний холодец 2027</h1><p>25 песен на карточке · Отмечайте песни на бумаге</p></header>
 <div id="tools"><button id="openProject" class="secondary">Открыть партию</button><input id="restoreProject" type="file" accept=".loto"><button id="export" disabled>Сохранить .loto</button><span id="receipt" role="status">Один файл для карточек, порядка песен и прогресса</span></div><nav class="tabs" id="nav"></nav>
 <div id="remoteBar" hidden><strong>Пульт ведущего</strong>
@@ -184,6 +224,15 @@ body.live main{padding:6px 9px 26px}body.live #tools:before{font-size:16px}body.
 <ol id="order"></ol></details>
 <p class="muted">Печатайте в масштабе 100% без колонтитулов. После смены расклада карточки нужно распечатать заново.</p><div class="hint" id="spread"></div><details id="audit"><summary>Репетиция без имён победителей</summary><p class="muted">Сколько игроков соберут четыре из пяти хотя бы в одной линии, если узнают все песни</p><div id="stats"></div><p id="forecast"></p></details><div class="choices" id="choose"></div>
 <div id="preview"></div></div></section>
+<section hidden id="guests">
+<strong>Формат карточек</strong>
+<button class="secondary" id="paperMode">На бумаге</button>
+<button id="shareCards">Цифровые · QR для игроков</button>
+<p id="shareStatus" role="status">Каждый выбирает своё имя. В Firebase передаются имена, карточки и отметки.</p>
+<div id="shared" hidden>
+<details id="invite" open><summary>Пригласить игроков · показать QR</summary>
+<canvas id="guestQR"></canvas><input id="guestURL" readonly aria-label="Ссылка для игроков"></details>
+<div id="connectedSeats"></div><div id="requests" aria-live="polite"></div></div></section>
 <section hidden id="play" class="panel">
 <details id="pairing" hidden open>
  <summary>Телефон ведущего</summary>
@@ -435,8 +484,10 @@ const art='<svg class="art" viewBox="0 0 210 150" aria-hidden="true"><g fill="#f
 document.querySelector('header').insertAdjacentHTML('beforeend',art);
 const steps=['setup','rules','music','cards','play'],titles=['Гости','Правила','Песни','Печать','Игра'],el=(tag,s)=>{let o=document.createElement(tag);o.textContent=s;return o};
 const val=id=>Number($(id).value);
+const guestView=/^#guest=[a-f0-9]{48}$/.test(location.hash);
+if(guestView){document.body.classList.add('guest');$('ticket').hidden=false}
 const remoteView=/^#remote=[a-f0-9]{48}$/.test(location.hash);
-let game=remoteView?null:read('snow5-v3');
+let game=remoteView||guestView?null:read('snow5-v3');
 if(game)game.audio=[];
 function error(msg){$('alert').textContent=msg}
 function go(i){$('receipt').classList.remove('notice');
@@ -448,7 +499,7 @@ function go(i){$('receipt').classList.remove('notice');
  if(i===3)showCards();
  if(i===4){$('private').open=false;showGame()}
  showType(i>=3?!!game?.films:cinemaOn());
- window.scrollTo(0,0)
+ window.refreshGuests?.();window.scrollTo(0,0)
 }
 titles.forEach((s,i)=>{let b=el('button',(i+1)+' · '+s);b.onclick=()=>go(i);$('nav').append(b)});
 document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>go(+b.dataset.step));
@@ -780,7 +831,7 @@ function make(demo=false){
   persist();go(3);
  }catch(e){error(e.message)}
 }
-function persist(){if(!remoteView){save('snow5-v3',game);window.pushRound?.()}}
+function persist(){if(!remoteView){save('snow5-v3',game);window.syncCards?.();window.pushRound?.()}}
 function orderText(){return game.order.map((s,i)=>(i+1)+'. '+s).join('\n')}
 function download(blob,name){
  const link=el('a','');link.href=URL.createObjectURL(blob);link.download=name;
@@ -854,7 +905,7 @@ function eligible(g,j){
 function showStage(){
  const a=game.awards,k=a?.length,done=k===3;
  $('stage').hidden=!a;$('board').hidden=!k;$('grant').hidden=true;
- $('bingo').hidden=$('private').hidden=done;
+ $('bingo').hidden=$('private').hidden=done||!!window.digitalActive;
  $('verify').textContent=game.fullGold&&k===2?'Проверить карточку':a?'Проверить линии':'Проверить линию';
  for(const j of game.out||[]){const o=$('who').options[j];o.disabled=true;o.textContent+=' · вне зачёта'}
  $('who').selectedIndex=game.names.findIndex((_,j)=>!game.out?.includes(j)&&!a?.some(v=>v.j===j));
@@ -871,7 +922,7 @@ $('revoke').onclick=()=>{
 };
 $('grant').onclick=()=>{
  const j=val('who');
- if(!game.awards||!eligible(game,j)||$('grant').hidden||$('grant').dataset.player!==String(j))return;
+ if(window.digitalActive||!game.awards||!eligible(game,j)||$('grant').hidden||$('grant').dataset.player!==String(j))return;
  if(!confirm(medals[game.awards.length]+' — '+game.names[j]+'. Отметки на бумаге проверены?'))return;
  game.awards.push({j,pos:game.pos});persist();showGame()
 };
@@ -882,6 +933,7 @@ function locateTrack(){
 }
 $('locate').onclick=locateTrack;
 function advance(delta){
+ if(window.hasClaims?.())return error('Сначала проверьте заявки игроков.');
  if(game.pos+delta<0||game.pos+delta>game.order.length)return;
  if(delta<0&&game.awards?.at(-1)?.pos===game.pos)return error('Сначала отмените приз за этот раунд.');
  error('');game.pos+=delta;persist();showGame()
@@ -1001,7 +1053,7 @@ if(location.protocol==='https:' || location.hostname==='localhost'||location.hos
  }
  const extension=document.createElement('script');
  extension.src='./sync.js';
- extension.onerror=()=>{if(remoteView)$('remoteInfo').textContent='Не удалось загрузить пульт. Обнови страницу.'};
+ extension.onerror=()=>{if(guestView)$('linkState').textContent='Ошибка подключения. Обновите страницу.';if(remoteView)$('remoteInfo').textContent='Не удалось загрузить пульт. Обнови страницу.'};
  document.head.append(extension);
 }
 </script></body></html>
