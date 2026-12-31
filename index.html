@@ -108,10 +108,26 @@ body.live main{padding:6px 9px 26px}body.live #tools:before{font-size:16px}body.
 #answer{margin:0 0 15px;border-left:3px solid #e6bb65;padding:6px 12px;font-size:18px;overflow-wrap:anywhere}
 #queue .filmAnswer,#order .filmAnswer{display:block;color:#47675e;font-size:14px;font-weight:500;margin-top:4px}
 #queue li{grid-template-columns:3ch minmax(0,1fr) auto}
+</style><style>
+#pairing{background:#edf6f1;border-radius:16px;padding:14px;margin:0 0 16px;color:#183b34}
+#pairing p,#remoteBar p{font-size:14px;margin:6px 0;line-height:1.4}
+#pairQR{max-width:100%;width:210px;margin:auto;image-rendering:pixelated}
+#pairing summary{cursor:pointer;font-weight:700}
+#pairing button,#remoteBar button{margin:5px 4px 5px 0}
+#pairTools{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+#pairTools>div{flex:1;min-width:min(220px,100%)}
+#pairURL{display:block;width:100%;font-size:14px}
+#remoteBar{margin:8px 0 12px}
+#remoteBar strong{color:var(--green)}
+.remote header,.remote #tools,.remote #nav,.remote #private,.remote #bingo,.remote #revoke,.remote #undo,.remote .hostBar details,.remote #cards .actions,.remote #cards .muted,.remote #cards #audit,.remote #spread,.remote #applyLook{display:none!important}
+#pairing [hidden],#pairing[hidden],#remoteBar[hidden]{display:none!important}
 </style></head>
 <body><main>
 <header><div class="kicker">Музыкальное лото</div><h1>Вечеринка: Новогодний холодец 2027</h1><p>25 песен на карточке · Отмечайте песни на бумаге</p></header>
 <div id="tools"><button id="openProject" class="secondary">Открыть партию</button><input id="restoreProject" type="file" accept=".loto"><button id="export" disabled>Сохранить .loto</button><span id="receipt" role="status">Один файл для карточек, порядка песен и прогресса</span></div><nav class="tabs" id="nav"></nav>
+<div id="remoteBar" hidden><strong>Пульт ведущего</strong>
+<p id="remoteInfo" role="status">Подключение…</p>
+<button id="remotePlay">Игра</button><button id="remoteCards" class="secondary">Карточки</button></div>
 <section id="setup">
 <div class="panel"><div class="card-head"><h2>Кто играет?</h2><span class="chip">Шаг 1 из 5</span></div>
 <label for="num">Количество игроков</label><select id="num" style="max-width:170px"></select>
@@ -169,6 +185,15 @@ body.live main{padding:6px 9px 26px}body.live #tools:before{font-size:16px}body.
 <p class="muted">Печатайте в масштабе 100% без колонтитулов. После смены расклада карточки нужно распечатать заново.</p><div class="hint" id="spread"></div><details id="audit"><summary>Репетиция без имён победителей</summary><p class="muted">Сколько игроков соберут четыре из пяти хотя бы в одной линии, если узнают все песни</p><div id="stats"></div><p id="forecast"></p></details><div class="choices" id="choose"></div>
 <div id="preview"></div></div></section>
 <section hidden id="play" class="panel">
+<details id="pairing" hidden open>
+ <summary>Телефон ведущего</summary>
+ <div id="pairTools"><div>
+ <p id="pairStatus" role="status">Для синхронизации имена, карточки, очередь и прогресс передаются в Firebase. Подключай только свой телефон.</p>
+ <button id="pairStart">Подключить телефон</button>
+ <button id="pairEnd" class="secondary" hidden>Отключить</button>
+ <input id="pairURL" aria-label="Ссылка на пульт" readonly hidden>
+ </div><canvas id="pairQR" hidden></canvas></div>
+</details>
 <div class="deck">
 <strong id="stage" hidden></strong><div class="deckTop"><span id="round"></span><small id="config"></small></div>
 <progress id="progress" aria-label="Сыграно песен"></progress>
@@ -410,7 +435,8 @@ const art='<svg class="art" viewBox="0 0 210 150" aria-hidden="true"><g fill="#f
 document.querySelector('header').insertAdjacentHTML('beforeend',art);
 const steps=['setup','rules','music','cards','play'],titles=['Гости','Правила','Песни','Печать','Игра'],el=(tag,s)=>{let o=document.createElement(tag);o.textContent=s;return o};
 const val=id=>Number($(id).value);
-let game=read('snow5-v3');
+const remoteView=/^#remote=[a-f0-9]{48}$/.test(location.hash);
+let game=remoteView?null:read('snow5-v3');
 if(game)game.audio=[];
 function error(msg){$('alert').textContent=msg}
 function go(i){$('receipt').classList.remove('notice');
@@ -754,7 +780,7 @@ function make(demo=false){
   persist();go(3);
  }catch(e){error(e.message)}
 }
-function persist(){save('snow5-v3',game)}
+function persist(){if(!remoteView){save('snow5-v3',game);window.pushRound?.()}}
 function orderText(){return game.order.map((s,i)=>(i+1)+'. '+s).join('\n')}
 function download(blob,name){
  const link=el('a','');link.href=URL.createObjectURL(blob);link.download=name;
@@ -959,7 +985,7 @@ function applyGame(g){
 $('restoreProject').onchange=async e=>{
  const file=e.target.files[0];if(!file)return;e.target.value='';
  try{const g=await unpack(file);if(game&&!confirm('Открыть сохранённую партию вместо текущей?'))return;
- game=g;applyGame(game);persist();go(g.pos?4:3);$('receipt').textContent='Открыта партия № '+game.id.slice(-5)+' · Сыграно '+game.pos;
+ game=g;applyGame(game);persist();go(4);$('receipt').textContent='Открыта партия № '+game.id.slice(-5)+' · Сыграно '+game.pos;
  }catch{$('receipt').classList.add('notice');$('receipt').textContent='Не удалось прочитать файл .loto. Проверьте версию и целостность файла.'}
 };
 $('resetPlan').onclick=()=>{remember(null);prizeControls()};
@@ -967,4 +993,15 @@ roster=preset||[];
 if(game)applyGame(game);else refreshScenario();
 recount();
 go(game?game.pos?4:3:0);
+if(location.protocol==='https:' || location.hostname==='localhost'||location.hostname==='127.0.0.1'){
+ if(remoteView){
+  document.body.classList.add('remote');
+  steps.forEach(s=>$(s).hidden=true);
+  $('remoteBar').hidden=false;
+ }
+ const extension=document.createElement('script');
+ extension.src='./sync.js';
+ extension.onerror=()=>{if(remoteView)$('remoteInfo').textContent='Не удалось загрузить пульт. Обнови страницу.'};
+ document.head.append(extension);
+}
 </script></body></html>

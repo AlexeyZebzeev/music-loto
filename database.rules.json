@@ -1,0 +1,36 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$room": {
+        ".read": "auth != null && (data.child('host').val() == auth.uid || (data.child('phone').val() == auth.uid && data.child('expires').val() > now))",
+        ".write": "auth != null && $room.matches(/^[a-f0-9]{48}$/) && ((!data.exists() && newData.child('host').val() == auth.uid) || data.child('host').val() == auth.uid)",
+        ".validate": "newData.hasChildren(['host','expires','payload','turn'])",
+        "host": {
+          ".validate": "newData.val() == auth.uid || newData.val() == data.val()"
+        },
+        "expires": {
+          ".validate": "newData.isNumber() && newData.val() > now && newData.val() <= now + 43200000"
+        },
+        "payload": {
+          ".validate": "newData.isString() && newData.val().length <= 180000"
+        },
+        "turn": {
+          ".validate": "newData.isString() && newData.val().length == 32"
+        },
+        "phone": {
+          ".write": "auth != null && data.parent().child('expires').val() > now && (!data.exists() || data.val() == auth.uid) && newData.val() == auth.uid",
+          ".validate": "newData.isString() && newData.val() == auth.uid"
+        },
+        "mark": {
+          ".write": "auth != null && data.parent().child('phone').val() == auth.uid && data.parent().child('expires').val() > now && !data.exists() && newData.isString() && newData.val() == data.parent().child('turn').val()",
+          ".validate": "newData.isString() && newData.val() == newData.parent().child('turn').val()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}
